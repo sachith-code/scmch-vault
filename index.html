@@ -220,7 +220,6 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 60%,#000)}
 .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d9b866)}
 .orn i:last-child{background:linear-gradient(270deg,transparent,#d9b866)}
 .orn b{width:.55rem;height:.55rem;background:linear-gradient(135deg,#f6e2a8,#b98d3a);transform:rotate(45deg);box-shadow:0 0 10px rgba(231,196,120,.7)}
-#login .tag{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:1.12rem;color:#cdd6ea;margin:0;letter-spacing:.02em}
 .lcard{position:relative;padding:1.7rem 1.5rem 1.3rem;border-radius:1.4rem;background:linear-gradient(165deg,rgba(14,26,66,.74),rgba(6,10,28,.9));box-shadow:0 40px 90px -25px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);outline:1px solid rgba(231,196,120,.22);outline-offset:-8px}
 .lcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(248,231,176,.95),rgba(231,196,120,.1) 30%,rgba(255,255,255,.05) 60%,rgba(201,160,76,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
 .lcard::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;background:linear-gradient(135deg,#f8e7b0,#a67c2e);transform:translateX(-50%) rotate(45deg);box-shadow:0 0 14px rgba(231,196,120,.7)}
@@ -245,6 +244,17 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 60%,#000)}
 .stats2 div{background:var(--field);border:1px solid var(--edge);border-radius:.8rem;padding:.6rem;text-align:center;font-size:.72rem;color:var(--muted)}
 .stats2 b{display:block;font-size:1.1rem;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:#04121a;padding:.6rem 1rem;border-radius:.8rem;font-size:.85rem;font-weight:700;z-index:50}
+
+/* ---------- Cinematic login page ---------- */
+main:has(#login:not(.hidden)){max-width:80rem;padding:0}
+#login{max-width:none;min-height:100svh;padding:5rem 1rem 1.2rem;justify-content:flex-start}
+.pills{position:absolute;top:calc(.9rem + env(safe-area-inset-top,0px));left:1rem;right:1rem;display:flex;justify-content:space-between;gap:.5rem;z-index:3}
+.pills span{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:#cdb98a;padding:.5rem .8rem;border:1px solid rgba(231,196,120,.22);border-radius:.7rem;background:rgba(6,10,28,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#login .hero{padding:1rem 0 0}
+#login .crest,#login .orn{display:none}
+#login h1{font-size:clamp(2.8rem,12.5vw,8rem);text-transform:uppercase;letter-spacing:.01em;line-height:.92;background:linear-gradient(180deg,#fff6d6 5%,#e7c478 55%,#a67c2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(231,196,120,.35))}
+#login .lcard{margin:auto auto 0;width:min(24rem,100%);background:linear-gradient(165deg,rgba(14,26,66,.55),rgba(6,10,28,.8))}
+#login .cap2{position:relative;z-index:2;text-align:left;max-width:20rem;font-family:'Cormorant Garamond',serif;font-size:1.25rem;line-height:1.25;color:#e8ecf8;margin:1rem 0 0}
 </style>
 </head>
 <body>
@@ -270,12 +280,10 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 60%,#000)}
   <div class="notice hidden" id="setup"><b>Setup needed.</b> Open index.html in a text editor and paste your Firebase details into the CONFIG block.</div>
 
   <section id="login">
+    <div class="pills"><span>SCMCH · Batch Vault</span><span>Members only</span></div>
     <div class="hero">
-      <svg class="crest" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e7b0"/><stop offset=".5" stop-color="#d4aa55"/><stop offset="1" stop-color="#a67c2e"/></linearGradient></defs><circle cx="40" cy="40" r="37" fill="rgba(8,16,44,.65)" stroke="url(#gold)" stroke-width="2"/><circle cx="40" cy="40" r="33.5" fill="none" stroke="url(#gold)" stroke-width=".7" opacity=".7"/><g fill="url(#gold)" opacity=".92"><ellipse cx="11.9" cy="53.1" rx="1.7" ry="4.2" transform="rotate(115 11.9 53.1)"/><ellipse cx="15.2" cy="58.7" rx="1.7" ry="4.2" transform="rotate(127 15.2 58.7)"/><ellipse cx="19.7" cy="63.4" rx="1.7" ry="4.2" transform="rotate(139 19.7 63.4)"/><ellipse cx="25.0" cy="67.1" rx="1.7" ry="4.2" transform="rotate(151 25.0 67.1)"/><ellipse cx="30.9" cy="69.6" rx="1.7" ry="4.2" transform="rotate(163 30.9 69.6)"/><ellipse cx="37.3" cy="70.9" rx="1.7" ry="4.2" transform="rotate(175 37.3 70.9)"/><ellipse cx="68.1" cy="53.1" rx="1.7" ry="4.2" transform="rotate(-115 68.1 53.1)"/><ellipse cx="64.8" cy="58.7" rx="1.7" ry="4.2" transform="rotate(-127 64.8 58.7)"/><ellipse cx="60.3" cy="63.4" rx="1.7" ry="4.2" transform="rotate(-139 60.3 63.4)"/><ellipse cx="55.0" cy="67.1" rx="1.7" ry="4.2" transform="rotate(-151 55.0 67.1)"/><ellipse cx="49.1" cy="69.6" rx="1.7" ry="4.2" transform="rotate(-163 49.1 69.6)"/><ellipse cx="42.7" cy="70.9" rx="1.7" ry="4.2" transform="rotate(-175 42.7 70.9)"/></g><path d="M22 46h9l4-9 6 17 5-12 3 4h9" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 14l1.9 4.2 4.5.4-3.4 3 1 4.4L40 23.8l-4 2.2 1-4.4-3.4-3 4.5-.4z" fill="url(#gold)"/></svg>
       <div class="eyebrow">Sri Chamundeshwari Medical College Hospital</div>
       <h1 class="siteTitle">College Memory Vault</h1>
-      <div class="orn"><i></i><b></b><i></i></div>
-      <p class="tag" id="tagline">Share your college memories with your batch.</p>
     </div>
     <div class="lcard">
       <div class="tabs" role="tablist">
@@ -301,6 +309,7 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 60%,#000)}
       </form>
       <div class="err" id="lerr" role="alert"></div>
     </div>
+    <p class="cap2" id="tagline">Share your college memories with your batch.</p>
     <div class="fine">Members only &middot; Secured with Google sign-in</div>
   </section>
 
@@ -569,7 +578,7 @@ function attachScanLoader(container, img, opts={}){
   if(!done && !(img.complete && img.naturalWidth > 0)) raf = requestAnimationFrame(frame);
 }
 
-/* ---------- Background animation & login memory tokens ---------- */
+/* ---------- Background animation & login scenes ---------- */
 const cv=$("bg"), cx=cv.getContext("2d"), still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let W,H,t=0,scene="rain",mode="white",lscene="royal",drops=[],rip=[],clouds=[],plus=[],stars=[],tokens=[];
 const R=Math.random;
@@ -725,52 +734,64 @@ function lux(){
   cx.fillStyle="rgba(255,255,255,.05)";
   for(let i=0;i<90;i++)cx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
 }
+/* Royal scene kept for reference (no longer used on the login screen) */
 function royal(){
   const u=Math.min(W,H),mx=W/2;
   let g=cx.createRadialGradient(mx,H*.18,u*.05,mx,H*.35,Math.max(W,H)*.95);
   g.addColorStop(0,"#16307a");g.addColorStop(.45,"#0b1a4a");g.addColorStop(1,"#03071a");
   cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  cx.save();cx.translate(mx,-u*.05);
-  for(let i=0;i<28;i++){
-    const a=Math.PI*(.08+.84*i/27),len=H*1.4,ex=Math.cos(a)*len,ey=Math.sin(a)*len,gr=cx.createLinearGradient(0,0,ex,ey);
-    gr.addColorStop(0,"rgba(240,213,142,"+(.10+.04*Math.sin(t/90+i*.7))+")");gr.addColorStop(1,"rgba(240,213,142,0)");
-    cx.strokeStyle=gr;cx.lineWidth=u*.012+(i%3===0?u*.01:0);cx.beginPath();cx.moveTo(0,0);cx.lineTo(ex,ey);cx.stroke();
-  }
-  cx.restore();
-  cx.strokeStyle="rgba(231,196,120,.045)";cx.lineWidth=1;
-  for(let x=-H;x<W+H;x+=u*.16){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+H,H);cx.moveTo(x,H);cx.lineTo(x+H,0);cx.stroke()}
-  const m=Math.max(10,u*.035);
-  cx.strokeStyle="rgba(231,196,120,.35)";cx.lineWidth=1.2;cx.strokeRect(m,m,W-2*m,H-2*m);
-  cx.strokeStyle="rgba(231,196,120,.16)";cx.strokeRect(m+6,m+6,W-2*m-12,H-2*m-12);
-  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,sx,sy])=>{
-    cx.save();cx.translate(x,y);cx.scale(sx,sy);cx.strokeStyle="rgba(231,196,120,.55)";cx.lineWidth=1.4;
-    for(let k=1;k<=4;k++){cx.beginPath();cx.arc(0,0,k*u*.02,0,Math.PI/2);cx.stroke()}
-    cx.restore();
-  });
   stars.forEach((s,i)=>{
     if(i>40)return;
     const a=.25+.55*Math.abs(Math.sin(t/60+i*1.7)),x=s.x*W,y=s.y*H*.7,r=1+s.r*1.6;
     cx.fillStyle="rgba(255,236,190,"+a+")";cx.beginPath();cx.arc(x,y,r*.6,0,6.283);cx.fill();
-    if(i%4===0){cx.strokeStyle="rgba(255,236,190,"+a*.8+")";cx.lineWidth=1;cx.beginPath();cx.moveTo(x-r*4,y);cx.lineTo(x+r*4,y);cx.moveTo(x,y-r*4);cx.lineTo(x,y+r*4);cx.stroke()}
-  });
-  stars.forEach((s,i)=>{
-    if(i<=40||i>100)return;
-    const x=s.x*W+Math.sin(t/120+i)*10,y=H-((s.y*H+t*(.15+s.r*.15))%(H*1.05));
-    cx.fillStyle="rgba(240,213,142,"+(.15+.35*s.a)+")";cx.beginPath();cx.arc(x,y,.8+s.r*.9,0,6.283);cx.fill();
   });
   tokens.forEach(drawMemoryToken);
-  cx.strokeStyle="rgba(231,196,120,.28)";cx.lineWidth=1.6;cx.beginPath();
-  const y0=H*.93,amp=u*.05,pw=u*.9;
-  for(let x=0;x<=W;x+=3){const yy=y0+ecg((((x+t*1.6)%pw)+pw)%pw/pw)*amp;x?cx.lineTo(x,yy):cx.moveTo(x,yy)}
-  cx.stroke();
-  cx.globalCompositeOperation="lighter";
-  const sx=((t*1.2)%(W*2.2))-W*.6,g2=cx.createLinearGradient(sx,0,sx+u*.5,H);
-  g2.addColorStop(0,"rgba(255,235,190,0)");g2.addColorStop(.5,"rgba(255,235,190,.05)");g2.addColorStop(1,"rgba(255,235,190,0)");
-  cx.fillStyle=g2;cx.fillRect(0,0,W,H);cx.globalCompositeOperation="source-over";
-  g=cx.createRadialGradient(mx,H*.45,u*.3,mx,H*.5,Math.max(W,H)*.85);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.55)");
-  cx.fillStyle=g;cx.fillRect(0,0,W,H);
 }
-function draw(){if(cv.style.display==="none")return;cx.clearRect(0,0,W,H);if(scene==="rain")(lscene==="theatre"?ot():royal());else if(mode==="theatre")theatre();else if(mode==="stars")starfield();else back("#05080f","#0d1424")}
+/* ---------- New login scene: college stage, glowing wheat, lone figure, audience aisle ---------- */
+const blades=Array.from({length:260},()=>({x:R(),y:R(),h:.012+R()*.02,ph:R()*6.28}));
+function stage(){
+  const u=Math.min(W,H),mx=W/2,hy=H*.68,ty=H*.04,th=u*.05;
+  back("#02050f","#0b1740");
+  /* ceiling truss */
+  cx.strokeStyle="rgba(160,180,235,.28)";cx.lineWidth=1.2;cx.beginPath();
+  cx.moveTo(0,ty);cx.lineTo(W,ty);cx.moveTo(0,ty+th);cx.lineTo(W,ty+th);
+  for(let x=0;x<W;x+=th){cx.moveTo(x,ty+th);cx.lineTo(x+th/2,ty);cx.lineTo(x+th,ty+th)}
+  cx.stroke();
+  /* gold light beams */
+  cx.globalCompositeOperation="lighter";
+  [.2,.5,.8].forEach((p,i)=>{const x=W*p,g=cx.createLinearGradient(x,ty,x,hy);
+    g.addColorStop(0,"rgba(231,196,120,"+(.16+.03*Math.sin(t/60+i))+")");g.addColorStop(1,"rgba(231,196,120,0)");
+    cx.fillStyle=g;cx.beginPath();cx.moveTo(x-6,ty+th);cx.lineTo(x+6,ty+th);cx.lineTo(x+u*.25,hy);cx.lineTo(x-u*.25,hy);cx.fill()});
+  cx.globalCompositeOperation="source-over";
+  /* memory wheat: blue-white blades with gold ones mixed in */
+  cx.lineWidth=1.2;
+  [0,1].forEach(k=>{cx.strokeStyle=k?"rgba(240,213,142,.7)":"rgba(170,190,255,.5)";cx.beginPath();
+    blades.forEach((b,i)=>{if((i%5===0)!==(k===1))return;
+      const px=W*(.05+.9*b.x),py=hy-u*.09+b.y*u*.13;
+      cx.moveTo(px,py);cx.lineTo(px+Math.sin(t/40+b.ph)*3,py-b.h*H*1.6)});cx.stroke()});
+  /* college building with glowing windows */
+  const bw=Math.min(W*.72,u*.9),bh=bw*.2,x0=mx-bw/2;
+  cx.fillStyle="#0a1330";cx.fillRect(x0,hy-bh,bw,bh);
+  cx.fillStyle="#121c42";cx.beginPath();cx.moveTo(x0-bw*.04,hy-bh);cx.lineTo(x0+bw*.2,hy-bh*1.9);cx.lineTo(x0+bw*.8,hy-bh*1.9);cx.lineTo(x0+bw*1.04,hy-bh);cx.fill();
+  cx.beginPath();cx.arc(mx,hy-bh*1.9,bw*.1,Math.PI,0);cx.fill();
+  cx.shadowColor="#e7c478";cx.shadowBlur=12;
+  for(let i=0;i<5;i++){cx.fillStyle="rgba(255,226,150,"+(.75+.2*Math.sin(t/50+i*2))+")";cx.fillRect(x0+bw*(.1+.18*i),hy-bh*.7,bw*.12,bh*.35)}
+  cx.shadowBlur=0;
+  /* lone silhouette */
+  const sx=Math.min(W-20,mx+bw*.6),sy=hy+u*.1;
+  cx.fillStyle="#03060f";cx.fillRect(sx-5,sy-u*.07,10,u*.07);cx.beginPath();cx.arc(sx,sy-u*.08,5,0,6.283);cx.fill();
+  /* floor and aisle */
+  const g=cx.createLinearGradient(0,hy,0,H);g.addColorStop(0,"rgba(120,150,230,.10)");g.addColorStop(1,"rgba(0,0,0,.6)");
+  cx.fillStyle=g;cx.fillRect(0,hy,W,H-hy);
+  cx.fillStyle="rgba(120,150,230,.14)";cx.beginPath();cx.moveTo(mx-u*.06,hy+u*.02);cx.lineTo(mx+u*.06,hy+u*.02);cx.lineTo(mx+u*.2,H);cx.lineTo(mx-u*.2,H);cx.fill();
+  /* audience seats */
+  const sw=u*.07;cx.fillStyle="#02040c";
+  for(let r=0;r<3;r++)[-1,1].forEach(d=>{for(let k=0;k<14;k++){const x=mx+d*(u*.12+k*sw*1.1);if(x<-sw||x>W+sw)break;cx.fillRect(d<0?x-sw:x,H*(.86+.05*r),sw,sw*.9)}});
+  /* vignette */
+  const v=cx.createRadialGradient(mx,H*.5,u*.3,mx,H*.5,Math.max(W,H)*.85);
+  v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.6)");cx.fillStyle=v;cx.fillRect(0,0,W,H);
+}
+function draw(){if(cv.style.display==="none")return;cx.clearRect(0,0,W,H);if(scene==="rain")(lscene==="theatre"?ot():stage());else if(mode==="theatre")theatre();else if(mode==="stars")starfield();else back("#05080f","#0d1424")}
 function loop(){t++;draw();requestAnimationFrame(loop)}
 addEventListener("resize",fit);fit();if(!still)loop();
 
