@@ -4,33 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>College Memory Vault</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--text:#1d1a14;--muted:#6f6650;--accent:#a9791f;--glass:rgba(255,254,250,.95);--edge:rgba(166,124,46,.28);--field:#faf5e8;--g1:#f8e7b0;--g2:#d4aa55;--g3:#a67c2e;--dlg:#fffdf8;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 380px at 50% -60px,rgba(231,196,120,.28),transparent 70%),linear-gradient(180deg,#ffffff,#f7f0de);background-attachment:fixed;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5;min-height:100vh}
+body{margin:0;background:radial-gradient(900px 380px at 50% -60px,rgba(231,196,120,.28),transparent 70%),linear-gradient(180deg,#ffffff,#f7f0de);background-attachment:fixed;color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.5;min-height:100vh}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .layer{position:relative;z-index:1}
 .hidden{display:none!important}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:1.25rem;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(138,101,34,.07)}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:1.15rem;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(138,101,34,.07)}
 header{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--edge);padding:calc(.7rem + env(safe-area-inset-top,0px)) 1rem .7rem}
 header .in{max-width:38rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .brand b{display:block;font-size:.9rem;font-weight:800;color:#1d1a14}
 .brand span{font-size:.72rem;color:#8c6318;font-weight:700}
 .row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.btn{border:1px solid var(--edge);background:var(--field);color:var(--text);padding:.5rem .9rem;border-radius:.8rem;font-weight:700;font-size:.8rem;cursor:pointer}
+.btn{border:1px solid var(--edge);background:var(--field);color:var(--text);padding:.5rem .9rem;border-radius:.8rem;font-weight:700;font-size:.8rem;cursor:pointer;transition:transform .14s ease,box-shadow .18s ease,filter .15s ease}
 .btn.main{background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));border:0;color:#1a1405;font-weight:800;box-shadow:0 8px 18px -10px rgba(166,124,46,.75),inset 0 1px 0 rgba(255,255,255,.7)}
-.btn:hover{filter:brightness(1.04)}.btn:disabled{opacity:.5}
+.btn:hover{filter:brightness(1.03)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}
 main{max-width:38rem;margin:0 auto;padding:1.2rem 1rem calc(3rem + env(safe-area-inset-bottom,0px))}
 .tabs{display:flex;gap:.3rem;background:var(--field);padding:.25rem;border-radius:.9rem;margin-bottom:1.1rem}
 .tabs button{flex:1;border:0;background:none;padding:.5rem;border-radius:.7rem;font-weight:700;font-size:.8rem;cursor:pointer;color:var(--muted)}
 .tabs button[aria-selected=true]{background:#fff;color:#1d1a14;box-shadow:0 2px 6px rgba(166,124,46,.18)}
 label{display:block;font-size:.76rem;font-weight:700;margin:.8rem 0 .3rem;color:#4a3f28}
 input,textarea,select{width:100%;background:var(--field);border:1px solid var(--edge);border-radius:.8rem;padding:.6rem .8rem;font-size:.88rem;color:var(--text)}
-.chip{display:flex;align-items:center;gap:.6rem;padding:.6rem;border:1px solid var(--edge);background:#fff;border-radius:.9rem;margin-bottom:.4rem;font-size:.82rem;overflow-wrap:anywhere}
-.chip img{width:2rem;height:2rem;border-radius:50%}
+.chip{display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border:1px solid var(--edge);background:#fff;border-radius:.9rem;margin-bottom:.4rem;font-size:.82rem;overflow-wrap:anywhere}
+.chip img{width:2.1rem;height:2.1rem;border-radius:50%;object-fit:cover}
 .err{color:#dc2626;font-size:.8rem;margin-top:.6rem}
 .ok{color:#15803d;font-size:.8rem;margin-top:.6rem}
 .wide{width:100%;margin-top:1rem;padding:.75rem}
@@ -125,7 +125,7 @@ section:not(.hidden){animation:fade .35s}
 .bub.gone{font-style:italic;opacity:.65;background:transparent!important;border:1px dashed var(--edge);color:var(--muted)}
 .comments p .lnk{margin-left:.2rem}
 
-/* Ivory (White & Gold) Theme */
+/* Ivory & Royal Themes */
 body.theme-ivory{background:radial-gradient(900px 380px at 50% -60px,rgba(231,196,120,.30),transparent 70%),linear-gradient(180deg,#fffdf8,#f7f0de);background-attachment:fixed;--text:#1d1a14;--muted:#6f6650;--glass:rgba(255,254,250,.96);--edge:rgba(150,112,38,.28);--field:#faf5e8;--accent:#a9791f;--g1:#f8e7b0;--g2:#d4aa55;--g3:#a67c2e;--dlg:#fffdf8;color-scheme:light}
 body.theme-royal{background:radial-gradient(1100px 650px at 50% -120px,#1b3a8f 0,#0b1a4a 50%,#03071a 100%);background-attachment:fixed;--text:#f6f0e0;--muted:#a9b4cf;--glass:rgba(10,20,56,.78);--edge:rgba(231,196,120,.22);--field:rgba(255,255,255,.06);--accent:#e7c478;--g1:#f8e7b0;--g2:#d4aa55;--g3:#a67c2e;--dlg:#0a1236;color-scheme:dark}
 body.theme-royal::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 46px,rgba(231,196,120,.035) 46px 47px),repeating-linear-gradient(-45deg,transparent 0 46px,rgba(231,196,120,.035) 46px 47px)}
@@ -213,36 +213,52 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 75%,#000)}
 #svPrev{left:0}#svNext{right:0}
 #svFoot{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom,0px));left:1rem;right:1rem;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:.85rem;z-index:3}
 
-/* White & Gold Login Screen */
-#login{position:relative;max-width:27rem;margin:0 auto;padding:0;min-height:calc(100vh - 7rem);min-height:calc(100svh - 7rem);display:flex;flex-direction:column;justify-content:center;animation:lux .9s cubic-bezier(.2,.8,.2,1) both}
-@keyframes lux{from{opacity:0;transform:translateY(20px) scale(.98);filter:blur(6px)}}
+/* 3D White & Gold Login Screen + Instagram Polish */
+#login{position:relative;max-width:26.5rem;margin:0 auto;padding:0;min-height:calc(100vh - 5rem);min-height:calc(100svh - 5rem);display:flex;flex-direction:column;justify-content:center;perspective:1100px;animation:lux .85s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lux{from{opacity:0;transform:translateY(22px) rotateX(6deg) scale(.97);filter:blur(5px)}}
 #login .hero,#login .lcard,#login .fine{position:relative;z-index:2}
-#login .hero{text-align:center;padding:0 .5rem 1.4rem}
-.crest{display:block;width:4.8rem;height:4.8rem;margin:0 auto .8rem;filter:drop-shadow(0 6px 16px rgba(166,124,46,.32))}
-.eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:#8c6318;margin-bottom:.8rem;line-height:1.7}
-#login h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(2.1rem,9vw,2.8rem);letter-spacing:.03em;line-height:1.05;margin:0;background:linear-gradient(180deg,#2a2110 10%,#8c6318 60%,#b88a2e);-webkit-background-clip:text;background-clip:text;color:transparent}
-.orn{display:flex;align-items:center;gap:.7rem;margin:1rem auto .8rem;max-width:15rem}
+#login .hero{text-align:center;padding:0 .5rem 1.25rem;transform-style:preserve-3d}
+.crest{display:block;width:4.9rem;height:4.9rem;margin:0 auto .8rem;border-radius:50%;filter:drop-shadow(0 10px 18px rgba(138,98,24,.34)) drop-shadow(0 2px 0 rgba(255,255,255,.9));transition:transform .35s ease}
+.crest:hover{transform:translateY(-3px) rotateZ(2deg)}
+.eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:#7e5712;margin-bottom:.75rem;line-height:1.7;text-shadow:0 1px 0 #fff,0 2px 6px rgba(166,124,46,.22)}
+#login h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(2.15rem,9vw,2.85rem);letter-spacing:.03em;line-height:1.05;margin:0;background:linear-gradient(180deg,#261d0c 8%,#8c6318 55%,#c49638 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 6px 12px rgba(138,101,34,.22))}
+.orn{display:flex;align-items:center;gap:.7rem;margin:.95rem auto .75rem;max-width:15rem}
 .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a04c)}
 .orn i:last-child{background:linear-gradient(270deg,transparent,#c9a04c)}
-.orn b{width:.55rem;height:.55rem;background:linear-gradient(135deg,#f6e2a8,#b98d3a);transform:rotate(45deg);box-shadow:0 0 10px rgba(201,160,76,.5)}
-#login .tag{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:1.12rem;color:#5c513a;margin:0;letter-spacing:.02em}
-.lcard{position:relative;padding:1.7rem 1.5rem 1.3rem;border-radius:1.4rem;background:linear-gradient(165deg,rgba(255,255,255,.94),rgba(251,246,233,.97));box-shadow:0 30px 70px -20px rgba(138,101,34,.22),inset 0 1px 0 rgba(255,255,255,1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);outline:1px solid rgba(196,154,69,.32);outline-offset:-8px}
-.lcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(140deg,rgba(212,170,85,.95),rgba(212,170,85,.2) 30%,rgba(255,255,255,.8) 60%,rgba(166,124,46,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
-.lcard::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;background:linear-gradient(135deg,#f8e7b0,#a67c2e);transform:translateX(-50%) rotate(45deg);box-shadow:0 2px 10px rgba(166,124,46,.45)}
-#login .tabs{background:none;border:0;border-bottom:1px solid rgba(196,154,69,.28);border-radius:0;padding:0;gap:0;margin-bottom:1.2rem}
-#login .tabs button{border-radius:0;padding:.75rem;font-family:'Cinzel',Georgia,serif;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#7d7055;position:relative}
-#login .tabs button[aria-selected=true]{background:none;color:#8c6318;font-weight:700}
-#login .tabs button[aria-selected=true]::after{content:"";position:absolute;left:20%;right:20%;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#c9a04c,transparent)}
-#login input{background:#fffdf8;border:1px solid rgba(180,138,54,.38);border-radius:.8rem;padding:.8rem 1rem;color:#1d1a14}
-#login input:focus{border-color:#a9791f;box-shadow:0 0 0 3px rgba(212,170,85,.22)}
-#login label{font-family:'Cinzel',Georgia,serif;color:#6e5523;letter-spacing:.16em;text-transform:uppercase;font-size:.6rem}
-#login .btn.main{position:relative;overflow:hidden;background:linear-gradient(135deg,#f8e7b0,#d4aa55 50%,#a67c2e);color:#1a1405;border:0;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.74rem;padding:.95rem;border-radius:.9rem;box-shadow:0 14px 28px -14px rgba(166,124,46,.75),inset 0 1px 0 rgba(255,255,255,.75)}
-#login .btn.main::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.orn b{width:.6rem;height:.6rem;background:linear-gradient(135deg,#fff4c8,#d4aa55 55%,#9e7322);transform:rotate(45deg);box-shadow:0 2px 6px rgba(138,101,34,.4),inset 0 1px 0 #fff}
+#login .tag{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:1.14rem;color:#544830;margin:0;letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+
+/* 3D Login Bar / Frame & Card */
+.lcard{position:relative;padding:1.65rem 1.5rem 1.35rem;border-radius:1.45rem;background:linear-gradient(168deg,rgba(255,255,255,.97),rgba(252,248,237,.96));box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 6px 0 #e5d4ad,0 24px 55px -16px rgba(120,86,20,.28),0 4px 14px rgba(166,124,46,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(196,154,69,.42);outline:1px solid rgba(212,170,85,.28);outline-offset:-7px;transform-style:preserve-3d;transition:transform .3s ease,box-shadow .3s ease}
+.lcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(140deg,rgba(248,231,176,.98),rgba(212,170,85,.22) 32%,rgba(255,255,255,.9) 62%,rgba(166,124,46,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.lcard::after{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;background:linear-gradient(135deg,#fff3c4,#d4aa55 55%,#9e7322);transform:translateX(-50%) rotate(45deg);box-shadow:0 3px 8px rgba(138,101,34,.35),inset 0 1px 0 #fff;border:1px solid rgba(255,255,255,.75)}
+
+/* 3D Tab Bar inside Login */
+#login .tabs{background:linear-gradient(180deg,#f9f2e1,#efe3c6);border:1px solid rgba(180,138,54,.35);border-radius:.95rem;padding:.25rem;gap:.25rem;margin-bottom:1.25rem;box-shadow:inset 0 2px 5px rgba(138,101,34,.14),0 1px 0 rgba(255,255,255,.9)}
+#login .tabs button{border-radius:.72rem;padding:.65rem .75rem;font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#6e5e3e;position:relative;transition:all .2s ease;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#login .tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffffff,#fff8e7);color:#7d5610;box-shadow:0 3px 8px rgba(138,101,34,.22),0 1px 0 #fff inset;text-shadow:0 1px 0 #fff,0 2px 4px rgba(166,124,46,.22)}
+#login .tabs button[aria-selected=true]::after{content:"";position:absolute;left:24%;right:24%;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#c9a04c,transparent)}
+
+/* 3D Inputs & Labels inside Login */
+#login label{font-family:'Cinzel',Georgia,serif;font-weight:700;color:#5c4518;letter-spacing:.15em;text-transform:uppercase;font-size:.62rem;text-shadow:0 1px 0 #fff;margin:.9rem 0 .35rem}
+#login input{background:linear-gradient(180deg,#fffefb,#faf3e2);border:1px solid rgba(176,134,50,.38);border-radius:.85rem;padding:.78rem .95rem;color:#1d1a14;box-shadow:inset 0 2px 4px rgba(138,101,34,.09),0 1px 0 rgba(255,255,255,.95);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+#login input:focus{background:#ffffff;border-color:#a9791f;box-shadow:inset 0 1px 2px rgba(138,101,34,.06),0 0 0 3px rgba(212,170,85,.24),0 6px 14px -6px rgba(166,124,46,.3)}
+
+/* 3D Gold Primary & Secondary Buttons inside Login */
+#login .btn.main{position:relative;overflow:hidden;background:linear-gradient(180deg,#faebb9 0%,#dfb864 52%,#b5872d 100%);color:#1a1304;border:1px solid rgba(255,246,214,.85);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:.11em;text-transform:uppercase;font-size:.74rem;padding:.92rem 1rem;border-radius:.9rem;box-shadow:0 4px 0 #8d6418,0 12px 24px -8px rgba(138,98,24,.45),inset 0 1px 0 rgba(255,255,255,.85);text-shadow:0 1px 0 rgba(255,244,198,.75);transition:transform .14s ease,box-shadow .18s ease}
+#login .btn.main:hover{transform:translateY(-1px);box-shadow:0 5px 0 #8d6418,0 16px 28px -8px rgba(138,98,24,.52),inset 0 1px 0 rgba(255,255,255,.9)}
+#login .btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 #8d6418,0 6px 12px -6px rgba(138,98,24,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+#login .btn.main::after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
-#login .btn:not(.main){background:#faf5e8;border-color:rgba(180,138,54,.32);color:#4a3f28;letter-spacing:.08em;font-size:.72rem;border-radius:.9rem;padding:.8rem}
-#login .chip{background:#faf5e8;border-color:rgba(180,138,54,.32);color:#1d1a14}
-#login .err{color:#dc2626}
-.fine{margin-top:1.3rem;text-align:center;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#7d7055}
+
+#login .btn:not(.main){background:linear-gradient(180deg,#ffffff,#f7efe0);border:1px solid rgba(180,138,54,.36);color:#473a1e;font-weight:700;letter-spacing:.05em;font-size:.76rem;border-radius:.88rem;padding:.78rem .9rem;box-shadow:0 3px 0 #e2d1ab,0 6px 14px -6px rgba(138,101,34,.2),inset 0 1px 0 #fff;text-shadow:0 1px 0 #fff;transition:transform .14s ease,box-shadow .18s ease}
+#login .btn:not(.main):hover{transform:translateY(-1px);box-shadow:0 4px 0 #e2d1ab,0 8px 16px -6px rgba(138,101,34,.26),inset 0 1px 0 #fff}
+#login .btn:not(.main):active{transform:translateY(2px);box-shadow:0 1px 0 #e2d1ab}
+
+#login .chip{background:linear-gradient(180deg,#ffffff,#faf3e3);border:1px solid rgba(180,138,54,.35);box-shadow:0 3px 10px -4px rgba(138,101,34,.18),inset 0 1px 0 #fff;color:#1d1a14}
+#login .err{color:#dc2626;font-weight:600;text-align:center}
+.fine{margin-top:1.25rem;text-align:center;font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#6e5e3e;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+
 .noticebar{padding:.7rem 1rem;border-radius:1rem;margin-bottom:.8rem;font-size:.85rem;font-weight:600;background:linear-gradient(135deg,rgba(248,231,176,.55),rgba(212,170,85,.22));border:1px solid rgba(180,138,54,.45);color:#3b2e12}
 .chk{display:flex;align-items:center;gap:.6rem;font-weight:600;margin:.7rem 0}
 .chk input{width:auto}
@@ -289,19 +305,19 @@ body.theme-ivory .lnk.tag{color:color-mix(in srgb,var(--accent) 75%,#000)}
       </div>
 
       <div id="stu">
-        <div id="step1"><button class="btn main wide" id="gBtn" style="margin-top:0">Sign in with Google</button></div>
+        <div id="step1"><button class="btn main wide" id="gBtn" style="margin-top:0">Continue with Google</button></div>
         <div id="step2" class="hidden">
           <div class="chip"><img id="gpic" alt=""><div><b id="gname"></b><br><span id="gmail"></span></div></div>
           <label for="code">Batch passcode</label>
-          <input type="password" id="code" autocomplete="off">
-          <button class="btn main wide" id="enterBtn">Enter</button>
-          <button class="btn wide" id="otherBtn" style="margin-top:.5rem">Use a different account</button>
+          <input type="password" id="code" autocomplete="off" placeholder="Enter your batch passcode">
+          <button class="btn main wide" id="enterBtn">Enter Vault</button>
+          <button class="btn wide" id="otherBtn" style="margin-top:.55rem">Switch Google Account</button>
         </div>
       </div>
 
       <form id="adm" class="hidden">
-        <label for="au">Admin username</label><input type="text" id="au" autocomplete="username" required>
-        <label for="ap">Admin password</label><input type="password" id="ap" autocomplete="current-password" required>
+        <label for="au">Admin username</label><input type="text" id="au" autocomplete="username" placeholder="Enter admin username" required>
+        <label for="ap">Admin password</label><input type="password" id="ap" autocomplete="current-password" placeholder="Enter admin password" required>
         <button class="btn main wide" type="submit">Log in as admin</button>
       </form>
       <div class="err" id="lerr" role="alert"></div>
@@ -834,7 +850,7 @@ function render(posts){
 }
 setInterval(()=>{if(me&&allPosts.filter(isLive).length!==lastLive)render()},30000);
 function skel(){const c=el("div","glass skel");c.innerHTML='<div class="sk a"></div><div class="sk b"></div><div class="sk c"></div>';return c}
-const IC={heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="M22 3 2 10.5l7.5 3L12.5 21zM9.5 13.5 22 3"/></svg>',mark:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',tick:'<svg class="tick" viewBox="0 0 24 24" aria-label="Admin"><circle cx="12" cy="12" r="11" fill="#d4aa55"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const IC={heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="M22 3 2 10.5l7.5 3L12.5 21zM9.5 13.5 22 3"/></svg>',mark:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',tick:'<svg class="tick" viewBox="0 0 24 24" aria-label="Admin"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function icon(k,cls,label,fn){const b=el("button",cls);b.type="button";b.innerHTML=IC[k];b.setAttribute("aria-label",label);b.onclick=fn;return b}
 function toast(t){const x=el("div","toast",t);x.setAttribute("role","status");document.body.append(x);setTimeout(()=>x.remove(),2200)}
 function when(d){return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
@@ -1016,17 +1032,30 @@ function listenChat(){
 }
 function drawMsgs(list){
   const box=$("msgs");box.replaceChildren();
-  const cid=[me.uid,chatWith].sort().join("_"),vis=list.filter(m=>!(m.hiddenBy||[]).includes(me.uid));
+  const cid=[me.uid,chatWith].sort().join("_");
+  const vis=list.filter(m=>!m.unsent&&!(m.hiddenBy||[]).includes(me.uid));
   if(!vis.length)box.append(el("div","empty","Say hello."));
   vis.forEach(m=>{
-    const mine=m.from===me.uid,w=el("div","mrow "+(mine?"me":"them")),b=el("div","bub "+(mine?"me":"them"),m.unsent?"This message was unsent":m.text),acts=el("div","macts hidden");
-    if(m.unsent)b.classList.add("gone");
-    if(!m.unsent){
-      if(m.image){const im=el("img","mimg");im.src=m.image;im.alt="Photo";b.prepend(im)}
-      if(m.postId){const ob=el("button","lnk","View post");ob.type="button";ob.onclick=e=>{e.stopPropagation();openPostById(m.postId)};b.append(document.createTextNode(" "),ob)}
-    }
+    const mine=m.from===me.uid,w=el("div","mrow "+(mine?"me":"them")),b=el("div","bub "+(mine?"me":"them"),m.text),acts=el("div","macts hidden");
+    if(m.image){const im=el("img","mimg");im.src=m.image;im.alt="Photo";b.prepend(im)}
+    if(m.postId){const ob=el("button","lnk","View post");ob.type="button";ob.onclick=e=>{e.stopPropagation();openPostById(m.postId)};b.append(document.createTextNode(" "),ob)}
     const ref=doc(db,"dms",cid,"messages",m.id);
-    if(mine&&!m.unsent){const u=el("button","lnk","Unsend");u.type="button";u.onclick=()=>updateDoc(ref,{text:"",unsent:true}).catch(()=>toast("Could not unsend"));acts.append(u)}
+    if(mine){
+      const u=el("button","lnk","Unsend");u.type="button";
+      u.onclick=async()=>{
+        try{
+          await updateDoc(ref,{text:"",image:"",postId:"",unsent:true});
+          const nextVis=list.filter(x=>x.id!==m.id&&!x.unsent&&!(x.hiddenBy||[]).includes(me.uid));
+          const latest=nextVis[nextVis.length-1];
+          await updateDoc(doc(db,"dms",cid),{
+            last:latest?(latest.text||"Photo").slice(0,80):"Message unsent",
+            lastFrom:latest?latest.from:me.uid
+          }).catch(()=>{});
+          toast("Message unsent");
+        }catch{toast("Could not unsend")}
+      };
+      acts.append(u);
+    }
     const d=el("button","lnk","Delete for me");d.type="button";d.onclick=()=>updateDoc(ref,{hiddenBy:arrayUnion(me.uid)}).catch(()=>toast("Could not delete"));acts.append(d);
     b.onclick=()=>acts.classList.toggle("hidden");
     w.append(b,acts);box.append(w);
