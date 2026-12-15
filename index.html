@@ -178,16 +178,17 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .post{margin-bottom:1.15rem;overflow:hidden}
 .post .head{display:flex;align-items:center;gap:.65rem;padding:.8rem .95rem}
 .head .ring .av,.head .ring .ini{width:2.2rem;height:2.2rem;border-width:2px;font-size:.85rem}
-.who{font-weight:700;font-size:.86rem;display:flex;align-items:center;gap:.25rem}
+.who{font-weight:700;font-size:.86rem;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
 .when{font-size:.7rem;color:var(--muted)}
 .tick{width:.95rem;height:.95rem;flex:none}
+.priv-pill{font-size:.66rem;font-weight:700;padding:.1rem .42rem;border-radius:999px;background:rgba(148,163,184,.16);color:var(--muted);border:1px solid var(--edge)}
 .tools{margin-left:auto;display:flex;gap:.35rem}
 .tools .btn{padding:.32rem .6rem;font-size:.72rem}
 
 .pics{position:relative}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.pic-wrap{position:relative;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1;background:#000;overflow:hidden}
+.pic-wrap{position:relative;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1;background:#000;overflow:hidden;cursor:zoom-in}
 .pic-wrap img{display:block;width:100%;height:100%;object-fit:cover}
 .scan-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:1;transition:opacity .45s ease}
 .scan-overlay.done{opacity:0}
@@ -241,7 +242,7 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .bub.them{background:var(--field)}
 .bub.gone{font-style:italic;opacity:.65;background:transparent!important;border:1px dashed var(--edge);color:var(--muted)}
 .macts{display:flex;gap:.75rem}
-.mimg{display:block;max-width:100%;max-height:14rem;border-radius:.8rem;margin-bottom:.3rem}
+.mimg{display:block;max-width:100%;max-height:14rem;border-radius:.8rem;margin-bottom:.3rem;cursor:zoom-in}
 #chat .cform{padding:.7rem;border-top:1px solid var(--edge);margin:0}
 
 /* ================= EXPLORE, REELS & PROFILE ================= */
@@ -262,6 +263,8 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .stats b{color:var(--text)}
 .statbtn{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .bio{font-size:.84rem;margin:.2rem 0 .6rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.lockbox{padding:1.5rem 1rem;text-align:center;color:var(--muted);font-size:.88rem}
+.lockbox b{display:block;color:var(--text);font-size:1rem;margin-bottom:.25rem}
 
 /* Bottom Navigation */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -270,9 +273,10 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 #tabs svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #msgDot{position:absolute;top:.5rem;left:calc(50% + .55rem)}
 
-/* Story Viewer & Dialogs */
-#sv{position:fixed;inset:0;z-index:30;background:#000;display:flex;align-items:center;justify-content:center}
-#svImg{max-width:100%;max-height:100vh;object-fit:contain}
+/* Story Viewer, Image Lightbox & Dialogs */
+#sv,#imgView{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
+#svImg,#imgViewPic{max-width:100%;max-height:92vh;object-fit:contain;border-radius:.4rem}
+#imgViewClose{position:fixed;top:calc(.85rem + env(safe-area-inset-top,0px));right:1rem;z-index:36;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:2.3rem;height:2.3rem;border-radius:50%;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
 #svBars{position:absolute;top:calc(.6rem + env(safe-area-inset-top,0px));left:.6rem;right:.6rem;display:flex;gap:4px;z-index:2}
 #svBars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden;position:relative}
 #svBars i.done{background:#fff}
@@ -447,8 +451,10 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
     <div id="profPosts"></div>
   </section>
 
-  <!-- NOTIFICATIONS -->
+  <!-- NOTIFICATIONS & FOLLOW REQUESTS -->
   <section id="notifView" class="hidden">
+    <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Follow Requests</h2>
+    <div id="reqBox" style="margin-bottom:1.1rem"></div>
     <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Notifications</h2>
     <div id="notifs"></div>
   </section>
@@ -464,6 +470,12 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
 
 <input type="file" id="picFile" accept="image/*" class="hidden">
 <input type="file" id="storyFile" accept="image/*" class="hidden">
+
+<!-- PHOTO LIGHTBOX -->
+<div id="imgView" class="hidden" role="dialog" aria-label="Photo viewer">
+  <button type="button" id="imgViewClose" aria-label="Close photo">&#10005;</button>
+  <img id="imgViewPic" alt="Full photo">
+</div>
 
 <!-- STORY VIEWER -->
 <div id="sv" class="hidden" role="dialog" aria-label="Story">
@@ -633,11 +645,32 @@ function attachScanLoader(container,img,opts={}){
   else{img.addEventListener("load",()=>setTimeout(finish,230),{once:true});img.addEventListener("error",finish,{once:true});raf=requestAnimationFrame(frame)}
 }
 
+/* ---------- Photo Lightbox ---------- */
+function openPhoto(src){
+  if(!src)return;
+  $("imgViewPic").src=src;
+  $("imgView").classList.remove("hidden");
+}
+function closePhoto(){
+  $("imgView").classList.add("hidden");
+  $("imgViewPic").src="";
+}
+$("imgViewClose").onclick=closePhoto;
+$("imgView").onclick=e=>{if(e.target===$("imgView"))closePhoto()};
+
 /* ---------- Firebase & State ---------- */
 if(CONFIG.apiKey.startsWith("PASTE")){$("setup").classList.remove("hidden");$("gBtn").disabled=true;throw new Error("Configure Firebase")}
 const app=initializeApp(CONFIG),auth=getAuth(app),db=getFirestore(app);
-let me=null,unlocked=false,unsubs=[],photos=[],people=[],following=new Set(),convs=[],chatWith=null,view="feed",prevView="feed",profUid=null,profPosts=[],nFollowers=0,nFollowing=0,allPosts=[],stories=[],savedIds=new Set(),savedPosts=[],tagPosts=[],profTab="posts",feedMode="all",modalId=null,notifs=[],reports=[],cfg={},followerIds=[],followingIds=[],svGroup=null,svIdx=0,svTimer=null,members=[],bans=new Set();
+let me=null,unlocked=false,unsubs=[],photos=[],people=[],following=new Set(),requested=new Set(),incomingReqs=[],convs=[],chatWith=null,view="feed",prevView="feed",profUid=null,profPosts=[],nFollowers=0,nFollowing=0,allPosts=[],stories=[],savedIds=new Set(),savedPosts=[],tagPosts=[],profTab="posts",feedMode="all",modalId=null,notifs=[],reports=[],cfg={},followerIds=[],followingIds=[],svGroup=null,svIdx=0,svTimer=null,members=[],bans=new Set();
 const isAdmin=()=>!!me&&me.email===ADMIN_EMAIL;
+const canViewUser=uid=>!uid||uid===me?.uid||isAdmin()||!person(uid).privateAccount||following.has(uid);
+const canMsgUser=uid=>{
+  if(!uid||uid===me?.uid)return false;
+  if(isAdmin())return true;
+  const pf=person(uid);
+  if(pf.privateAccount&&!following.has(uid))return false;
+  return true;
+};
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch{return JSON.parse(d)}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const closeFriends=()=>new Set(lsGet("scmch_cf","[]"));
@@ -688,8 +721,10 @@ function route(){
     $("who").textContent=nm;
     setDoc(doc(db,"profiles",me.uid),{name:nm,nameLower:nm.toLowerCase(),photo:me.photoURL||"",adm:isAdmin()},{merge:true}).catch(()=>{});
     unsubs.push(
-      onSnapshot(collection(db,"profiles"),s=>{people=s.docs.map(d=>({id:d.id,...d.data()}));drawPeople();drawInbox();drawNotes();if(view==="prof")drawProfile()},()=>{}),
-      onSnapshot(query(collection(db,"follows"),where("from","==",me.uid)),s=>{following=new Set(s.docs.map(d=>d.data().to));drawPeople();drawStories();if(view==="prof")drawProfile();if(view==="feed"&&feedMode==="following")render()},()=>{}),
+      onSnapshot(collection(db,"profiles"),s=>{people=s.docs.map(d=>({id:d.id,...d.data()}));drawPeople();drawInbox();drawNotes();if(view==="prof")drawProfile();if(view==="notifs"){drawRequests();drawNotifs()}},()=>{}),
+      onSnapshot(query(collection(db,"follows"),where("from","==",me.uid)),s=>{following=new Set(s.docs.map(d=>d.data().to));drawPeople();drawStories();if(view==="prof")drawProfile();if(view==="feed")render()},()=>{}),
+      onSnapshot(query(collection(db,"followRequests"),where("from","==",me.uid)),s=>{requested=new Set(s.docs.map(d=>d.data().to));drawPeople();if(view==="prof")drawProfile()},()=>{}),
+      onSnapshot(query(collection(db,"followRequests"),where("to","==",me.uid)),s=>{incomingReqs=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="notifs")drawRequests();updBell()},()=>{}),
       onSnapshot(query(collection(db,"dms"),where("members","array-contains",me.uid)),s=>{convs=s.docs.map(d=>({id:d.id,...d.data()}));updDot();drawInbox()},()=>{}),
       onSnapshot(query(collection(db,"stories"),where("exp",">",Date.now())),s=>{stories=s.docs.map(d=>({id:d.id,...d.data()}));drawStories()},()=>{}),
       onSnapshot(query(collection(db,"saves"),where("uid","==",me.uid)),s=>{savedIds=new Set(s.docs.map(d=>d.data().postId));if(view==="feed")render()},()=>{}),
@@ -708,14 +743,14 @@ const isLive=p=>!p.exp||p.exp>Date.now();
 function render(posts){
   if(posts)allPosts=posts;
   const f=$("posts");f.replaceChildren();
-  const list=allPosts.filter(p=>isLive(p)&&(feedMode==="all"||p.uid===me.uid||following.has(p.uid)));
+  const list=allPosts.filter(p=>isLive(p)&&canViewUser(p.uid)&&(feedMode==="all"||p.uid===me.uid||following.has(p.uid)));
   if(!list.length)f.append(el("div","glass empty",feedMode==="all"?"No posts yet. Tap + at the top to share your first memory.":"Follow batchmates in Search to fill your Following feed."));
   else list.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)).forEach(p=>f.append(card(p)));
   drawStories();drawReels();refreshModal();
 }
 function drawReels(){
   const box=$("reelsList");if(!box)return;box.replaceChildren();
-  const vids=allPosts.filter(p=>isLive(p)&&(p.song||p.video));
+  const vids=allPosts.filter(p=>isLive(p)&&canViewUser(p.uid)&&(p.song||p.video));
   if(!vids.length){box.append(el("div","glass empty","No Reels or song clips yet. Share a post with a YouTube link to feature it here."));return}
   vids.forEach(p=>{
     const wrap=el("div","reel-card");
@@ -744,6 +779,7 @@ function card(p){
   const ring=avatar({photo:pf0.pic||pf0.photo||p.avatar||"",name:p.name},cf.has(p.uid));
   const m=el("div"),w=el("div","who",p.name||"Student");
   if(p.adm||pf0.verified)w.insertAdjacentHTML("beforeend",IC.tick);
+  if(pf0.privateAccount)w.append(el("span","priv-pill","Private"));
   m.append(w,el("div","when",(p.createdAt?when(p.createdAt.toDate()):"Just now")+(p.edited?" · edited":"")+(p.pinned?" · pinned":"")));
   ring.style.cursor="pointer";ring.onclick=()=>openProfile(p.uid);w.style.cursor="pointer";w.onclick=()=>openProfile(p.uid);
   h.append(ring,m);
@@ -762,10 +798,20 @@ function card(p){
     imgs.forEach((s,i)=>{
       const wrap=el("div","pic-wrap"),im=el("img");im.src=s;im.alt="Photo "+(i+1);wrap.append(im);
       attachScanLoader(wrap,im,{text:"Analysing",cellSize:3,gap:1,bandHeight:48});
+      let last=0,tapTimer=null;
+      wrap.onclick=()=>{
+        const n=Date.now();
+        if(n-last<340){
+          clearTimeout(tapTimer);last=0;
+          burst.classList.remove("go");void burst.offsetWidth;burst.classList.add("go");
+          if(!liked)like();
+        }else{
+          last=n;
+          tapTimer=setTimeout(()=>openPhoto(s),260);
+        }
+      };
       strip.append(wrap);
     });
-    let last=0;
-    strip.onclick=()=>{const n=Date.now();if(n-last<350){burst.classList.remove("go");void burst.offsetWidth;burst.classList.add("go");if(!liked)like()}last=n};
     pics.append(strip,burst);c.append(pics);
     if(imgs.length>1){
       dots=el("div","dots");imgs.forEach((_,i)=>dots.append(el("i",i?"":"cur")));
@@ -774,7 +820,7 @@ function card(p){
   }
   if(p.song){const s=el("iframe","song");s.src="https://www.youtube-nocookie.com/embed/"+p.song;s.title="Song";s.loading="lazy";s.allow="encrypted-media";s.allowFullscreen=true;c.append(s)}
   const acts=el("div","acts"),inp=el("input");
-  acts.append(icon("heart",liked?"on":"","Like",like),icon("chat","","Comment",()=>inp.focus()),icon("send","","Share",()=>shareMenu(p,imgs)));
+  acts.append(icon("heart",liked?"on":"","Like",like),icon("chat","","Comment",()=>inp.focus()),icon("send","","Share",()=>shareMenu(p)));
   if(dots)acts.append(dots);
   acts.append(icon("mark",savedIds.has(p.id)?"bm sv":"bm","Save",()=>toggleSave(p)));
   c.append(acts);
@@ -815,7 +861,7 @@ function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.c
   img.onerror=no;img.src=u})}
 $("file").onchange=async e=>{
   photos=[];$("prevs").replaceChildren();$("perr").textContent="";
-  try{for(const f of [...e.target.files].slice(0,3)){const d=await shrink(f);photos.push(d);const im=el("img");im.src=d;im.style.cssText="height:4.5rem;border-radius:.5rem";$("prevs").append(im)}}
+  try{for(const f of [...e.target.files].slice(0,3)){const d=await shrink(f);photos.push(d);const im=el("img");im.src=d;im.style.cssText="height:4.5rem;border-radius:.5rem;cursor:zoom-in";im.onclick=()=>openPhoto(d);$("prevs").append(im)}}
   catch{$("perr").textContent="Could not process one of the photos.";photos=[];$("prevs").replaceChildren()}
 };
 const ytId=s=>{const m=s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""};
@@ -841,10 +887,10 @@ function show(v){
   if(v==="search"){drawPeople();drawExplore()}
   if(v==="msgs"){drawNotes();drawInbox()}
   if(v==="prof")drawProfile();
-  if(v==="notifs"){seenN();drawNotifs()}
+  if(v==="notifs"){seenN();drawRequests();drawNotifs()}
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>b.dataset.v==="me"?openProfile(me.uid):show(b.dataset.v));
-const person=id=>people.find(x=>x.id===id)||{id,name:"Student",photo:""};
+const person=id=>people.find(x=>x.id===id)||{id,name:"Student",photo:"",privateAccount:false};
 function avatar(x,isCF=false){
   const r=el("div","ring"+(isCF?" cf":"")),ph=x.pic||x.photo;
   if(ph){const i=el("img","av");i.src=ph;i.alt="";i.referrerPolicy="no-referrer";r.append(i)}
@@ -855,10 +901,29 @@ function avatar(x,isCF=false){
 /* ---------- Explore & People ---------- */
 function drawExplore(){
   const box=$("explore"),q=$("q").value.trim();
-  const arr=allPosts.filter(p=>isLive(p)&&((p.images&&p.images.length)||p.image));
+  const arr=allPosts.filter(p=>isLive(p)&&canViewUser(p.uid)&&((p.images&&p.images.length)||p.image));
   const on=!q&&arr.length>0;
   box.replaceChildren();box.classList.toggle("hidden",!on);$("expH").classList.toggle("hidden",!on);
   if(on)arr.slice(0,30).forEach(p=>box.append(tile(p)));
+}
+function followButtonFor(uid,onDone){
+  const fl=following.has(uid),req=requested.has(uid),target=person(uid);
+  const label=fl?"Following":req?"Requested":(target.privateAccount&&!isAdmin()?"Request":"Follow");
+  const b=el("button","btn"+(!fl&&!req?" main":""),label);
+  b.onclick=async()=>{
+    if(fl){await deleteDoc(doc(db,"follows",me.uid+"_"+uid))}
+    else if(req){await deleteDoc(doc(db,"followRequests",me.uid+"_"+uid))}
+    else if(target.privateAccount&&!isAdmin()){
+      await setDoc(doc(db,"followRequests",me.uid+"_"+uid),{from:me.uid,fromName:me.displayName||"Student",to:uid,createdAt:serverTimestamp()});
+      notify(uid,"request","","","req_"+me.uid+"_"+uid);
+      toast("Follow request sent");
+    }else{
+      await setDoc(doc(db,"follows",me.uid+"_"+uid),{from:me.uid,to:uid});
+      notify(uid,"follow","","","follow_"+me.uid+"_"+uid);
+    }
+    if(onDone)onDone();
+  };
+  return b;
 }
 function drawPeople(){
   const box=$("people");if(!me)return;box.replaceChildren();drawExplore();
@@ -868,12 +933,16 @@ function drawPeople(){
   const cf=closeFriends();
   list.forEach(x=>{
     const r=el("div","glass prow"),d=el("div","pname");
-    d.append(el("b",null,x.name||"Student"));if(x.adm||x.verified)d.insertAdjacentHTML("beforeend",IC.tick);
-    const fl=following.has(x.id),f=el("button","btn"+(fl?"":" main"),fl?"Following":"Follow");
-    f.onclick=()=>followToggle(x.id,fl);
-    const m=el("button","btn","Message");m.onclick=()=>openChat(x.id);
+    d.append(el("b",null,x.name||"Student"));
+    if(x.adm||x.verified)d.insertAdjacentHTML("beforeend",IC.tick);
+    if(x.privateAccount)d.append(document.createTextNode(" "),el("span","priv-pill","Private"));
+    const f=followButtonFor(x.id);
     const av=avatar(x,cf.has(x.id));av.style.cursor="pointer";av.onclick=()=>openProfile(x.id);
-    r.append(av,d,f,m);box.append(r);
+    r.append(av,d,f);
+    if(canMsgUser(x.id)){
+      const m=el("button","btn","Message");m.onclick=()=>openChat(x.id);r.append(m);
+    }
+    box.append(r);
   });
 }
 $("q").oninput=drawPeople;
@@ -889,10 +958,10 @@ function drawNotes(){
     if(v!==null)updateDoc(doc(db,"profiles",me.uid),{note:v,noteExp:v?Date.now()+86400000:0}).then(()=>toast(v?"Note shared":"Note cleared"));
   };
   bar.append(mine);
-  people.filter(p=>p.id!==me.uid&&p.note&&p.noteExp>Date.now()).forEach(p=>{
+  people.filter(p=>p.id!==me.uid&&canViewUser(p.uid)&&p.note&&p.noteExp>Date.now()).forEach(p=>{
     const b=el("button","note-item");b.type="button";
     b.append(el("div","note-bubble",p.note),avatar(p),el("small",null,(p.name||"Student").split(" ")[0]));
-    b.onclick=()=>openChat(p.id);
+    b.onclick=()=>{if(canMsgUser(p.id))openChat(p.id);else toast("Follow this private account first")};
     bar.append(b);
   });
 }
@@ -908,6 +977,7 @@ function drawInbox(){
 }
 let unsubChat=null;
 function openChat(uid){
+  if(!canMsgUser(uid)){toast("This account is private. Follow them first to send messages.");return}
   chatWith=uid;show("msgs");$("inbox").classList.add("hidden");$("chat").classList.remove("hidden");
   $("chatName").textContent=person(uid).name||"Student";
   if(unsubChat)unsubChat();
@@ -922,9 +992,13 @@ function drawMsgs(list){
   list.forEach(m=>{
     const mine=m.from===me.uid,w=el("div","mrow "+(mine?"me":"them")),b=el("div","bub "+(mine?"me":"them"),m.unsent?"Message unsent":m.text),acts=el("div","macts hidden");
     if(m.unsent)b.classList.add("gone");
-    if(!m.unsent&&m.image){const im=el("img","mimg");im.src=m.image;b.prepend(im)}
+    if(!m.unsent&&m.image){
+      const im=el("img","mimg");im.src=m.image;im.alt="Sent photo";
+      im.onclick=e=>{e.stopPropagation();openPhoto(m.image)};
+      b.prepend(im);
+    }
     if(mine&&!m.unsent){const u=el("button","lnk","Unsend");u.onclick=()=>updateDoc(doc(db,"dms",cid,"messages",m.id),{text:"",unsent:true});acts.append(u)}
-    b.onclick=()=>acts.classList.toggle("hidden");
+    b.onclick=()=>{if(!m.unsent)acts.classList.toggle("hidden")};
     w.append(b,acts);box.append(w);
   });
   box.scrollTop=box.scrollHeight;
@@ -934,6 +1008,7 @@ $("mform").onsubmit=async e=>{e.preventDefault();const t=$("mtext").value.trim()
 $("mpic").onclick=()=>$("mfile").click();
 $("mfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f&&chatWith)await sendDM(chatWith,"",{image:await shrink(f)})};
 async function sendDM(to,text,extra){
+  if(!canMsgUser(to)){toast("Cannot message this private account");return}
   const ids=[me.uid,to].sort(),id=ids.join("_");
   await setDoc(doc(db,"dms",id),{members:ids,last:(text||"Photo").slice(0,80),lastAt:serverTimestamp(),lastFrom:me.uid},{merge:true});
   await addDoc(collection(db,"dms",id,"messages"),{from:me.uid,text:text||"",createdAt:serverTimestamp(),...(extra||{})});
@@ -943,7 +1018,7 @@ async function sendDM(to,text,extra){
 const seen=()=>new Set(lsGet("scmch_seen","[]"));
 function markSeen(id){const s=seen();s.add(id);lsSet("scmch_seen",[...s].slice(-300))}
 function storyGroups(){
-  const live=stories.filter(s=>s.exp>Date.now()),map=new Map();
+  const live=stories.filter(s=>s.exp>Date.now()&&canViewUser(s.uid)),map=new Map();
   live.forEach(s=>{if(!map.has(s.uid))map.set(s.uid,{uid:s.uid,items:[]});map.get(s.uid).items.push(s)});
   return [...map.values()].sort((a,b)=>(a.uid===me.uid?-1:b.uid===me.uid?1:0));
 }
@@ -977,10 +1052,12 @@ function showStory(){
     foot.append(hl,d);
   }else{
     if(!(s.views||[]).includes(me.uid))updateDoc(doc(db,"stories",s.id),{views:arrayUnion(me.uid)}).catch(()=>{});
-    ["❤️","🔥","😂","😍"].forEach(em=>{const eb=el("button","emo",em);eb.onclick=()=>{sendDM(s.uid,em+" reacted to your story",{});toast("Sent "+em)};foot.append(eb)});
-    const rf=el("form","cform"),ri=el("input"),rb=el("button","btn","Send");ri.placeholder="Reply to story...";rf.append(ri,rb);
-    rf.onsubmit=async e=>{e.preventDefault();if(ri.value.trim()){await sendDM(s.uid,"Story reply: "+ri.value.trim(),{});ri.value="";toast("Sent")}};
-    foot.append(rf);
+    if(canMsgUser(s.uid)){
+      ["❤️","🔥","😂","😍"].forEach(em=>{const eb=el("button","emo",em);eb.onclick=()=>{sendDM(s.uid,em+" reacted to your story",{});toast("Sent "+em)};foot.append(eb)});
+      const rf=el("form","cform"),ri=el("input"),rb=el("button","btn","Send");ri.placeholder="Reply to story...";rf.append(ri,rb);
+      rf.onsubmit=async e=>{e.preventDefault();if(ri.value.trim()){await sendDM(s.uid,"Story reply: "+ri.value.trim(),{});ri.value="";toast("Sent")}};
+      foot.append(rf);
+    }
   }
   markSeen(s.id);svTimer=setTimeout(()=>{svIdx++;showStory()},5000);
 }
@@ -991,7 +1068,7 @@ $("storyFile").onchange=async e=>{
   toast("Story posted for 24h");
 };
 
-/* ---------- Profile, Highlights, Close Friends & Helpers ---------- */
+/* ---------- Profile, Privacy, Follow Requests & Highlights ---------- */
 function openProfile(uid){
   if(view!=="prof")prevView=view;
   profUid=uid;profTab="posts";
@@ -1002,33 +1079,51 @@ function openProfile(uid){
 }
 function drawProfile(){
   if(!me||!profUid||view!=="prof")return;
-  const pf=person(profUid),own=profUid===me.uid,box=$("prof");box.replaceChildren();
+  const pf=person(profUid),own=profUid===me.uid,allowed=canViewUser(profUid),box=$("prof");box.replaceChildren();
   const top=el("div","glass pcard"),info=el("div","pinfo"),nm=el("div","who",pf.name||"Student");
   if(pf.adm||pf.verified)nm.insertAdjacentHTML("beforeend",IC.tick);
+  nm.append(el("span","priv-pill",pf.privateAccount?"Private account":"Public account"));
   const st=el("div","stats");
-  [[profPosts.length,"posts",null],[nFollowers,"followers",()=>showPeople("Followers",followerIds)],[nFollowing,"following",()=>showPeople("Following",followingIds)]].forEach(([n,l,fn])=>{
+  [[profPosts.length,"posts",null],[nFollowers,"followers",allowed?()=>showPeople("Followers",followerIds):null],[nFollowing,"following",allowed?()=>showPeople("Following",followingIds):null]].forEach(([n,l,fn])=>{
     const x=el(fn?"button":"div",fn?"statbtn":null);x.append(el("b",null,String(n)),document.createTextNode(" "+l));if(fn)x.onclick=fn;st.append(x);
   });
   info.append(nm,st);if(pf.bio)info.append(el("div","bio",pf.bio));
   const row=el("div","row");
   if(!own){
-    const fl=following.has(profUid),f=el("button","btn"+(fl?"":" main"),fl?"Following":"Follow");f.onclick=()=>followToggle(profUid,fl);
+    row.append(followButtonFor(profUid,drawProfile));
     const cf=closeFriends(),cfb=el("button","btn",cf.has(profUid)?"★ Close Friend":"☆ Close Friend");
     cfb.onclick=()=>{const s=closeFriends();s.has(profUid)?s.delete(profUid):s.add(profUid);lsSet("scmch_cf",[...s]);drawProfile();toast(s.has(profUid)?"Added to Close Friends":"Removed from Close Friends")};
-    const m=el("button","btn","Message");m.onclick=()=>openChat(profUid);row.append(f,cfb,m);
+    row.append(cfb);
+    if(canMsgUser(profUid)){
+      const m=el("button","btn","Message");m.onclick=()=>openChat(profUid);row.append(m);
+    }
   }else{
     const cb=el("button","btn","Change photo");cb.onclick=()=>$("picFile").click();
     const eb=el("button","btn","Edit bio");eb.onclick=async()=>{const v=await askText("Edit bio",pf.bio||"",150);if(v!==null)updateDoc(doc(db,"profiles",me.uid),{bio:v})};
-    row.append(cb,eb);
+    const pb=el("button","btn",pf.privateAccount?"Make Public":"Make Private");
+    pb.onclick=()=>updateDoc(doc(db,"profiles",me.uid),{privateAccount:!pf.privateAccount}).then(()=>toast(!pf.privateAccount?"Account set to Private":"Account set to Public"));
+    row.append(cb,eb,pb);
   }
   info.append(row);top.append(avatar(pf),info);box.append(top);
 
   const hlBar=$("profHighlights");hlBar.replaceChildren();
-  if(own)highlights().forEach(h=>{
-    const b=el("button","story"),r=el("div","ring"),im=el("img","av");im.src=h.image;r.append(im);
-    b.append(r,el("span",null,h.title));b.onclick=()=>{$("svImg").src=h.image;$("svWho").textContent=h.title;$("svBars").replaceChildren();$("svFoot").replaceChildren();$("sv").classList.remove("hidden")};
-    hlBar.append(b);
-  });
+  if(own||allowed){
+    const list=own?highlights():[];
+    list.forEach(h=>{
+      const b=el("button","story"),r=el("div","ring"),im=el("img","av");im.src=h.image;r.append(im);
+      b.append(r,el("span",null,h.title));b.onclick=()=>openPhoto(h.image);
+      hlBar.append(b);
+    });
+  }
+
+  const postsArea=$("profPosts");postsArea.replaceChildren();
+  if(!allowed){
+    postsArea.className="";
+    const lb=el("div","glass lockbox");
+    lb.append(el("b",null,"This account is private"),document.createTextNode("Follow this account to see their photos and send messages."));
+    postsArea.append(lb);
+    return;
+  }
 
   if(own){
     const sg=el("div","seg"),a=el("button",null,"Posts"),b=el("button",null,"Saved");
@@ -1036,10 +1131,9 @@ function drawProfile(){
     a.onclick=()=>{profTab="posts";drawProfile()};b.onclick=()=>{profTab="saved";loadSaved()};
     sg.append(a,b);box.append(sg);
   }
-  const list=$("profPosts");list.replaceChildren();
   const arr=own&&profTab==="saved"?savedPosts:profPosts;
-  if(!arr.length){list.className="";list.append(el("div","glass empty","No posts to display."));return}
-  list.className="grid3";arr.forEach(p=>list.append(tile(p)));
+  if(!arr.length){postsArea.className="";postsArea.append(el("div","glass empty","No posts to display."));return}
+  postsArea.className="grid3";arr.forEach(p=>postsArea.append(tile(p)));
 }
 $("profBack").onclick=()=>show(prevView||"feed");
 $("picFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await updateDoc(doc(db,"profiles",me.uid),{pic:await shrink(f)}).then(()=>toast("Photo updated"))};
@@ -1063,7 +1157,7 @@ function rich(t){
 }
 function openTag(tag){
   if(view!=="tag")prevView=view;$("tagH").textContent="#"+tag;
-  const arr=allPosts.filter(p=>(p.caption||"").toLowerCase().includes("#"+tag));
+  const arr=allPosts.filter(p=>canViewUser(p.uid)&&(p.caption||"").toLowerCase().includes("#"+tag));
   const box=$("tagGrid");box.replaceChildren();box.className=arr.length?"grid3":"";
   if(!arr.length)box.append(el("div","glass empty","No posts with #"+tag));else arr.forEach(p=>box.append(tile(p)));
   show("tag");
@@ -1072,7 +1166,6 @@ $("tagBack").onclick=()=>show(prevView||"feed");
 
 function askText(title,val,max){return new Promise(res=>{$("askT").textContent=title;const v=$("askV");v.value=val||"";v.maxLength=max;$("askDlg").showModal();$("askNo").onclick=()=>{$("askDlg").close();res(null)};$("askYes").onclick=()=>{$("askDlg").close();res(v.value.trim())}})}
 function notify(to,type,postId,text,id){if(!to||to===me.uid)return;const data={to,from:me.uid,fromName:me.displayName||"Student",type,postId:postId||"",text:String(text||"").slice(0,100),createdAt:serverTimestamp()};(id?setDoc(doc(db,"notifs",id),data):addDoc(collection(db,"notifs"),data)).catch(()=>{})}
-function followToggle(id,isF){if(isF)return deleteDoc(doc(db,"follows",me.uid+"_"+id));setDoc(doc(db,"follows",me.uid+"_"+id),{from:me.uid,to:id}).then(()=>notify(id,"follow","","","follow_"+me.uid+"_"+id))}
 function toggleSave(p){const id=me.uid+"_"+p.id;(savedIds.has(p.id)?deleteDoc(doc(db,"saves",id)):setDoc(doc(db,"saves",id),{uid:me.uid,postId:p.id,createdAt:serverTimestamp()}))}
 async function loadSaved(){savedPosts=(await Promise.all([...savedIds].slice(0,30).map(id=>getDoc(doc(db,"posts",id)).then(d=>d.exists()?{id:d.id,...d.data()}:null)))).filter(Boolean);drawProfile()}
 
@@ -1085,16 +1178,39 @@ function showPeople(title,ids){
 $("listClose").onclick=()=>$("listDlg").close();
 function shareMenu(p){
   const box=$("sendBox");box.replaceChildren();
-  people.filter(x=>x.id!==me.uid).slice(0,30).forEach(x=>{
+  people.filter(x=>x.id!==me.uid&&canMsgUser(x.id)).slice(0,30).forEach(x=>{
     const r=el("div","prow"),d=el("div","pname"),b=el("button","btn main","Send");
     d.append(el("b",null,x.name||"Student"));b.onclick=async()=>{await sendDM(x.id,"Shared a post by "+(p.name||"Student"),{});b.textContent="Sent";b.disabled=true};
     r.append(avatar(x),d,b);box.append(r);
   });
+  if(!box.children.length)box.append(el("div","when","No available batchmates to message."));
   $("sendDlg").showModal();
 }
 $("sendClose").onclick=()=>$("sendDlg").close();
 
-/* ---------- UI Toggles & Admin ---------- */
+/* ---------- Follow Requests, Notifications & Admin ---------- */
+function drawRequests(){
+  const box=$("reqBox");if(!box||!me)return;box.replaceChildren();
+  if(!incomingReqs.length){box.append(el("div","glass empty","No pending follow requests."));return}
+  incomingReqs.forEach(req=>{
+    const pf=person(req.from),r=el("div","glass prow"),d=el("div","pname");
+    d.append(el("b",null,pf.name||req.fromName||"Student"),el("small",null,"wants to follow you"));
+    const acc=el("button","btn main","Accept");
+    acc.onclick=async()=>{
+      await setDoc(doc(db,"follows",req.from+"_"+me.uid),{from:req.from,to:me.uid});
+      await deleteDoc(doc(db,"followRequests",req.id));
+      notify(req.from,"follow_accept","","","facc_"+req.from+"_"+me.uid);
+      toast("Follow request accepted");
+    };
+    const dec=el("button","btn","Decline");
+    dec.onclick=async()=>{
+      await deleteDoc(doc(db,"followRequests",req.id));
+      toast("Request declined");
+    };
+    r.append(avatar(pf),d,acc,dec);box.append(r);
+  });
+}
+
 $("segAll").onclick=()=>{feedMode="all";$("segAll").setAttribute("aria-selected",true);$("segFol").setAttribute("aria-selected",false);render()};
 $("segFol").onclick=()=>{feedMode="following";$("segAll").setAttribute("aria-selected",false);$("segFol").setAttribute("aria-selected",true);render()};
 $("bellBtn").onclick=()=>show("notifs");
@@ -1102,7 +1218,10 @@ $("themeBtn").onclick=()=>{document.body.classList.toggle("theme-light");drawBg(
 $("cfBtn").onclick=()=>showPeople("Close Friends",[...closeFriends()]);
 $("menuBtn").onclick=()=>$("menu").classList.toggle("hidden");
 $("menu").onclick=()=>$("menu").classList.add("hidden");
-function updBell(){$("bellDot").classList.toggle("hidden",!(me&&notifs.some(n=>(n.createdAt?.seconds||0)>lsGet("scmch_nseen","0"))))}
+function updBell(){
+  const hasUnseenN=!!(me&&notifs.some(n=>(n.createdAt?.seconds||0)>lsGet("scmch_nseen","0")));
+  $("bellDot").classList.toggle("hidden",!(hasUnseenN||incomingReqs.length>0));
+}
 function seenN(){lsSet("scmch_nseen",Math.max(0,...notifs.map(n=>n.createdAt?.seconds||0)));updBell()}
 function updDot(){$("msgDot").classList.toggle("hidden",!(me&&convs.some(c=>c.lastFrom!==me.uid)))}
 function drawNotifs(){
@@ -1110,7 +1229,8 @@ function drawNotifs(){
   if(!notifs.length){box.append(el("div","glass empty","No notifications yet."));return}
   notifs.forEach(n=>{
     const pf=person(n.from),r=el("button","glass prow"),d=el("div","pname");
-    d.append(el("b",null,pf.name||n.fromName||"Someone"),el("small",null,n.type==="like"?"liked your post":n.type==="comment"?"commented: "+n.text:"started following you"));
+    const msg=n.type==="like"?"liked your post":n.type==="comment"?"commented: "+n.text:n.type==="request"?"requested to follow you":n.type==="follow_accept"?"accepted your follow request":"started following you";
+    d.append(el("b",null,pf.name||n.fromName||"Someone"),el("small",null,msg));
     r.append(avatar(pf),d);r.onclick=()=>openProfile(n.from);box.append(r);
   });
 }
