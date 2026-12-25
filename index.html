@@ -2,163 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>College Memory Vault</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Grand+Hotel&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#060913;
   --surface:#0d1322;
-  --glass:rgba(13,19,34,.84);
-  --field:#131c31;
-  --edge:rgba(255,255,255,.1);
+  --glass:rgba(10,15,28,.76);
+  --field:rgba(19,28,49,.82);
+  --edge:rgba(255,255,255,.14);
   --text:#f8fafc;
-  --muted:#94a3b8;
-  --accent:#38bdf8;
+  --muted:#cbd5e1;
+  --accent:#ef4444;
+  --sky:#38bdf8;
   --ig-grad:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
   --cf-grad:linear-gradient(45deg,#22c55e,#10b981);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden}
+html,body{margin:0;background:#050811;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5;min-height:100dvh;overflow-x:hidden}
 body.theme-light{
-  --bg:#fafafa;--surface:#ffffff;--glass:rgba(255,255,255,.92);--field:#f1f5f9;--edge:rgba(15,23,42,.1);--text:#0f172a;--muted:#64748b;--accent:#0095f6;color-scheme:light;
+  --bg:#fafafa;--surface:#ffffff;--glass:rgba(255,255,255,.92);--field:#f1f5f9;--edge:rgba(15,23,42,.12);--text:#0f172a;--muted:#475569;--accent:#dc2626;--sky:#0284c7;color-scheme:light;
 }
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.layer{position:relative;z-index:1}
+
+.app-shell{width:100%;max-width:460px;min-height:100dvh;margin:0 auto;position:relative;z-index:10}
+#bg,#trackCanvas,#appWall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}
+#trackCanvas{z-index:0;transition:opacity .35s ease}
+#appWall{
+  z-index:0;opacity:0;transition:opacity .45s ease;
+  background:
+    radial-gradient(ellipse 95% 65% at 12% 18%, rgba(249,115,22,.58), transparent 60%),
+    radial-gradient(ellipse 85% 70% at 88% 22%, rgba(14,165,233,.52), transparent 62%),
+    radial-gradient(ellipse 90% 75% at 76% 86%, rgba(147,51,234,.62), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 24% 84%, rgba(225,29,72,.42), transparent 62%),
+    linear-gradient(155deg,#120d1d 0%,#1a162b 48%,#0b1020 100%);
+}
+#appWall::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,9,19,.52) 0%,rgba(6,9,19,.34) 45%,rgba(6,9,19,.68) 100%);
+}
+body.theme-light #appWall::after{
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.68) 100%);
+}
+body.app-active #appWall{opacity:1}
+body.app-active #trackCanvas{opacity:0;pointer-events:none}
+
+.layer{position:relative;z-index:10}
 .hidden{display:none!important}
 button,input,textarea,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 .glass{background:var(--glass);border:1px solid var(--edge);border-radius:1.15rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 
-/* Header */
-header{position:sticky;top:0;z-index:10;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--edge);padding:calc(.65rem + env(safe-area-inset-top,0px)) 1rem .65rem}
-header .in{max-width:34rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+#rotateGuard{
+  position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;background:rgba(5,8,17,.96);backdrop-filter:blur(18px)
+}
+#rotateGuard b{font-size:1.25rem;margin-bottom:.4rem}
+#rotateGuard p{margin:0;color:var(--muted);font-size:.9rem;max-width:22rem}
+@media (orientation:landscape) and (max-height:620px){
+  #rotateGuard{display:flex}
+  .app-shell,#tabs{visibility:hidden}
+}
+
+header{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--edge);padding:calc(.65rem + env(safe-area-inset-top,0px)) 1rem .65rem}
+header .in{max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .brandrow{display:flex;align-items:center;gap:.55rem;min-width:0}
-.logo-mark{width:2rem;height:2rem;border-radius:.6rem;background:var(--ig-grad);display:grid;place-items:center;color:#fff;font-weight:800;flex:none;box-shadow:0 4px 14px rgba(220,39,67,.35)}
+.logo-mark{width:2rem;height:2rem;border-radius:.6rem;background:linear-gradient(135deg,#ef4444,#991b1b);display:grid;place-items:center;color:#fff;font-weight:800;flex:none;box-shadow:0 4px 16px rgba(239,68,68,.4)}
 .brand{min-width:0}
-.brand b{display:block;font-size:1.05rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b{display:block;font-size:1.02rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand span{display:block;font-size:.7rem;color:var(--muted);font-weight:600}
 .row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .btn{border:1px solid var(--edge);background:var(--field);padding:.48rem .85rem;border-radius:.75rem;font-weight:700;font-size:.8rem;cursor:pointer;transition:transform .12s,filter .15s}
 .btn:active{transform:scale(.97)}
 .btn.main{background:#0095f6;border-color:transparent;color:#fff}
+.btn.race{background:linear-gradient(90deg,#dc2626,#991b1b);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
 .btn.ig{background:var(--ig-grad);border-color:transparent;color:#fff}
-.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:not-allowed}
 .icon-btn{position:relative;background:none;border:0;padding:.42rem;border-radius:.7rem;cursor:pointer;display:grid;place-items:center;color:var(--text)}
 .icon-btn:hover{background:var(--field)}
 .icon-btn svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .dot{width:.5rem;height:.5rem;border-radius:50%;background:#ef4444;flex:none}
 .icon-btn .dot{position:absolute;top:.35rem;right:.35rem}
 
-main{max-width:34rem;margin:0 auto;padding:1rem 1rem calc(5.5rem + env(safe-area-inset-bottom,0px))}
+main{padding:1rem 1rem calc(5.5rem + env(safe-area-inset-bottom,0px))}
 label{display:block;font-size:.74rem;font-weight:700;margin:.75rem 0 .3rem;color:var(--muted)}
 input,textarea,select{width:100%;background:var(--field);border:1px solid var(--edge);border-radius:.75rem;padding:.65rem .85rem;font-size:.88rem}
-input:focus,textarea:focus{border-color:#0095f6;outline:none}
-.wide{width:100%;margin-top:.85rem;padding:.75rem}
+input:focus,textarea:focus{border-color:var(--accent);outline:none}
+.wide{width:100%;margin-top:.85rem;padding:.76rem}
 .err{color:#fb7185;font-size:.8rem;margin-top:.55rem;font-weight:600}
 .ok{color:#4ade80;font-size:.8rem;margin-top:.55rem;font-weight:600}
 .notice{padding:1rem;border:1px solid #f43f5e;border-radius:1rem;font-size:.85rem;margin-bottom:1rem;background:rgba(244,63,94,.12)}
 .noticebar{padding:.65rem .9rem;border-radius:.9rem;margin-bottom:.85rem;font-size:.82rem;font-weight:600;background:rgba(0,149,246,.14);border:1px solid rgba(0,149,246,.35)}
 
-/* ================= MODERN INSTAGRAM-STYLE LOGIN FACE ================= */
 #login{
-  max-width:25rem;
-  margin:0 auto;
-  min-height:calc(100vh - 3rem);
-  min-height:calc(100svh - 3rem);
+  min-height:100dvh;
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:1.1rem;
-  padding:1rem 0;
-  animation:fadeUp .65s cubic-bezier(.16,1,.3,1) both;
+  gap:1rem;
+  padding:1.2rem 1rem 1.8rem;
+  animation:fadeUp .6s cubic-bezier(.16,1,.3,1) both;
 }
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}}
-.login-showcase{
-  position:relative;
-  height:9.2rem;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin-bottom:.2rem;
+#login::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(5,9,18,.78) 0%,rgba(5,9,18,.38) 42%,rgba(5,9,18,.86) 100%),
+    radial-gradient(circle at 50% 62%,rgba(239,68,68,.16),transparent 58%);
 }
-.phone-card{
-  position:absolute;
-  width:7.2rem;
-  height:8.6rem;
-  border-radius:1.15rem;
-  background:linear-gradient(160deg,#162038,#0b101e);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 20px 40px -15px rgba(0,0,0,.75);
-  padding:.55rem;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  transition:transform .4s ease;
-}
-.phone-card.left{transform:translateX(-4.6rem) rotate(-11deg) scale(.9);opacity:.78;animation:floatL 5s ease-in-out infinite}
-.phone-card.right{transform:translateX(4.6rem) rotate(11deg) scale(.9);opacity:.78;animation:floatR 5.4s ease-in-out infinite}
-.phone-card.center{z-index:2;width:7.8rem;height:9.2rem;background:linear-gradient(160deg,#1c2847,#0d1426);border-color:rgba(255,255,255,.24);animation:floatC 4.6s ease-in-out infinite}
-@keyframes floatL{0%,100%{transform:translateX(-4.6rem) rotate(-11deg) scale(.9)}50%{transform:translateX(-4.8rem) translateY(-6px) rotate(-9deg) scale(.9)}}
-@keyframes floatR{0%,100%{transform:translateX(4.6rem) rotate(11deg) scale(.9)}50%{transform:translateX(4.8rem) translateY(-6px) rotate(9deg) scale(.9)}}
-@keyframes floatC{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.pc-head{display:flex;align-items:center;gap:.35rem}
-.pc-dot{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--ig-grad)}
-.pc-line{height:.38rem;border-radius:99px;background:rgba(255,255,255,.22);flex:1}
-.pc-art{
-  flex:1;margin:.45rem 0;border-radius:.75rem;
-  background:radial-gradient(circle at 30% 25%,rgba(240,148,51,.45),transparent 55%),
-             radial-gradient(circle at 75% 75%,rgba(188,24,136,.5),transparent 60%),
-             linear-gradient(135deg,#1e293b,#0f172a);
-  display:grid;place-items:center;color:#fff;
-}
-.pc-art svg{width:1.9rem;height:1.9rem;stroke:#fff;fill:none;stroke-width:1.8}
-.pc-foot{display:flex;gap:.35rem;align-items:center}
-.pc-heart{width:.8rem;height:.8rem;fill:#ef4444}
+#login > *{position:relative;z-index:1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
 
 .login-head{text-align:center}
 .inst-badge{
   display:inline-flex;align-items:center;gap:.4rem;
-  padding:.28rem .75rem;border-radius:999px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-  font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#cbd5e1;
-  margin-bottom:.55rem;
+  padding:.32rem .85rem;border-radius:999px;
+  background:rgba(15,23,42,.72);border:1px solid rgba(239,68,68,.45);
+  font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f8fafc;
+  margin-bottom:.6rem;backdrop-filter:blur(10px);
 }
 .login-head h1{
-  margin:0;font-size:2rem;font-weight:800;letter-spacing:-.03em;
-  background:linear-gradient(90deg,#fff,#e2e8f0);-webkit-background-clip:text;background-clip:text;color:transparent;
+  margin:0;font-size:2.05rem;line-height:1.05;font-weight:800;letter-spacing:-.03em;text-transform:uppercase;
+  text-shadow:0 6px 24px rgba(0,0,0,.85);
 }
-.login-head p{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.login-head h1 span{color:#f87171}
+.login-head p{margin:.42rem 0 0;font-size:.88rem;color:#e2e8f0;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+
+.login-showcase{
+  position:relative;
+  height:6.3rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:.4rem;
+  border-radius:1.15rem;
+  background:rgba(10,15,28,.56);
+  border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.mini-stack{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%}
+.phone-card{
+  width:5.4rem;height:5.3rem;border-radius:.9rem;
+  background:linear-gradient(160deg,rgba(24,34,58,.9),rgba(9,14,26,.92));
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 14px 28px rgba(0,0,0,.55);
+  padding:.42rem;display:flex;flex-direction:column;justify-content:space-between;
+}
+.phone-card.center{transform:translateY(-4px);border-color:rgba(248,113,113,.65)}
+.pc-head{display:flex;align-items:center;gap:.3rem}
+.pc-dot{width:.75rem;height:.75rem;border-radius:50%;background:var(--ig-grad)}
+.pc-line{height:.28rem;border-radius:99px;background:rgba(255,255,255,.25);flex:1}
+.pc-art{flex:1;margin:.3rem 0;border-radius:.5rem;background:linear-gradient(135deg,rgba(220,38,38,.45),rgba(56,189,248,.25));display:grid;place-items:center}
+.pc-art svg{width:1.25rem;height:1.25rem;stroke:#fff;fill:none;stroke-width:1.9}
+.pc-foot{display:flex;gap:.25rem;align-items:center}
+.pc-heart{width:.62rem;height:.62rem;fill:#ef4444}
 
 .auth-card{
-  padding:1.4rem;
+  padding:1.25rem;
   border-radius:1.35rem;
-  background:rgba(13,19,34,.86);
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 28px 60px -20px rgba(0,0,0,.85);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:rgba(9,14,26,.78);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 24px 60px rgba(0,0,0,.78);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
 }
-.pill-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;background:#080d19;padding:.28rem;border-radius:.85rem;margin-bottom:1.1rem;border:1px solid rgba(255,255,255,.06)}
-.pill-tabs button{border:0;background:none;padding:.52rem;border-radius:.65rem;font-weight:700;font-size:.8rem;cursor:pointer;color:var(--muted);transition:all .2s}
-.pill-tabs button[aria-selected=true]{background:#182238;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pill-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;background:rgba(4,7,14,.75);padding:.28rem;border-radius:.85rem;margin-bottom:1rem;border:1px solid rgba(255,255,255,.08)}
+.pill-tabs button{border:0;background:none;padding:.52rem;border-radius:.65rem;font-weight:700;font-size:.8rem;cursor:pointer;color:var(--muted)}
+.pill-tabs button[aria-selected=true]{background:linear-gradient(90deg,#dc2626,#991b1b);color:#fff}
 
 .google-btn{
   width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem;
   padding:.82rem 1rem;border-radius:.85rem;border:0;cursor:pointer;
   background:#fff;color:#0f172a;font-weight:700;font-size:.88rem;
-  box-shadow:0 10px 25px -10px rgba(255,255,255,.4);
-  transition:transform .14s,box-shadow .14s;
 }
-.google-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px -10px rgba(255,255,255,.5)}
 .google-btn svg{width:1.15rem;height:1.15rem;flex:none}
-.divider{display:flex;align-items:center;gap:.75rem;margin:1rem 0;color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.divider{display:flex;align-items:center;gap:.75rem;margin:.95rem 0;color:var(--muted);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--edge)}
 .chip{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border:1px solid var(--edge);background:var(--field);border-radius:.85rem;margin-bottom:.6rem;font-size:.82rem}
 .chip img{width:2.1rem;height:2.1rem;border-radius:50%;object-fit:cover}
-.login-foot{text-align:center;font-size:.72rem;color:var(--muted)}
+.login-foot{text-align:center;font-size:.72rem;color:#e2e8f0;text-shadow:0 2px 8px rgba(0,0,0,.9)}
 
-/* ================= STORIES & HIGHLIGHTS ================= */
 .stories{display:flex;gap:.75rem;overflow-x:auto;padding:.2rem 0 .85rem;scrollbar-width:none}
 .stories::-webkit-scrollbar{display:none}
 .story{flex:none;position:relative;background:none;border:0;padding:0;display:grid;justify-items:center;gap:.32rem;width:4.5rem;cursor:pointer;color:var(--text)}
@@ -169,12 +197,9 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .ring .av,.ring .ini{width:3.6rem;height:3.6rem;border-radius:50%;object-fit:cover;border:2.5px solid var(--bg)}
 .ring .ini{background:var(--field);display:grid;place-items:center;font-weight:800;font-size:1.1rem}
 .story .plus{position:absolute;top:2.55rem;right:.45rem;width:1.35rem;height:1.35rem;border-radius:50%;background:#0095f6;color:#fff;font-weight:800;display:grid;place-items:center;font-size:.95rem;border:2.5px solid var(--bg)}
-
-/* ================= FEED & POSTS ================= */
 .seg{display:flex;gap:.3rem;background:var(--field);padding:.25rem;border-radius:.85rem;margin-bottom:1rem;border:1px solid var(--edge)}
 .seg button{flex:1;border:0;background:none;padding:.48rem;border-radius:.65rem;font-weight:700;font-size:.8rem;cursor:pointer;color:var(--muted)}
-.seg button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.2)}
-
+.seg button[aria-selected=true]{background:var(--surface);color:var(--text)}
 .post{margin-bottom:1.15rem;overflow:hidden}
 .post .head{display:flex;align-items:center;gap:.65rem;padding:.8rem .95rem}
 .head .ring .av,.head .ring .ini{width:2.2rem;height:2.2rem;border-width:2px;font-size:.85rem}
@@ -184,21 +209,16 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .priv-pill{font-size:.66rem;font-weight:700;padding:.1rem .42rem;border-radius:999px;background:rgba(148,163,184,.16);color:var(--muted);border:1px solid var(--edge)}
 .tools{margin-left:auto;display:flex;gap:.35rem}
 .tools .btn{padding:.32rem .6rem;font-size:.72rem}
-
 .pics{position:relative}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .pic-wrap{position:relative;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1;background:#000;overflow:hidden;cursor:zoom-in}
 .pic-wrap img{display:block;width:100%;height:100%;object-fit:cover}
-.scan-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:1;transition:opacity .45s ease}
-.scan-overlay.done{opacity:0}
 .burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:3}
 .burst svg{width:5rem;height:5rem;fill:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
 .burst.go{animation:pop .7s ease}
 @keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-
 .song{display:block;width:100%;height:200px;border:0;background:#000}
-.vid{display:block;width:100%;max-height:34rem;background:#000}
 .acts{display:flex;align-items:center;gap:.9rem;padding:.75rem .95rem 0}
 .acts button{background:none;border:0;padding:0;cursor:pointer;color:var(--text);display:grid}
 .acts svg{width:1.55rem;height:1.55rem;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
@@ -208,7 +228,6 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .dots{flex:1;display:flex;justify-content:center;gap:.3rem}
 .dots i{width:.38rem;height:.38rem;border-radius:50%;background:#475569}
 .dots i.cur{background:#0095f6}
-
 .body{padding:.65rem .95rem .95rem}
 .likes{background:none;border:0;padding:0;font-weight:700;font-size:.84rem;cursor:pointer;color:var(--text)}
 .cap{font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.35rem 0 .65rem}
@@ -220,15 +239,12 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .lked{color:#ef4444}
 .cform{display:flex;gap:.45rem;margin-top:.55rem}
 .cform input{padding:.48rem .75rem;font-size:.82rem}
-
-/* ================= NOTES & DIRECT MESSAGES ================= */
 .notes-row{display:flex;gap:.8rem;overflow-x:auto;padding:.3rem 0 .9rem;margin-bottom:.6rem;border-bottom:1px solid var(--edge);scrollbar-width:none}
 .notes-row::-webkit-scrollbar{display:none}
 .note-item{flex:none;width:4.8rem;display:grid;justify-items:center;text-align:center;background:none;border:0;padding:0;cursor:pointer;color:var(--text)}
-.note-bubble{background:var(--field);border:1px solid var(--edge);border-radius:.85rem;padding:.35rem .5rem;font-size:.68rem;line-height:1.25;max-width:4.8rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:-.35rem;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.note-bubble{background:var(--field);border:1px solid var(--edge);border-radius:.85rem;padding:.35rem .5rem;font-size:.68rem;line-height:1.25;max-width:4.8rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:-.35rem;z-index:2}
 .note-item .ring .av,.note-item .ring .ini{width:3.2rem;height:3.2rem;border-width:2px}
 .note-item small{font-size:.68rem;color:var(--muted);margin-top:.2rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
 .prow{display:flex;align-items:center;gap:.65rem;padding:.7rem .9rem;margin-bottom:.55rem;width:100%;text-align:left;color:var(--text)}
 .prow .ring .av,.prow .ring .ini{width:2.5rem;height:2.5rem;border-width:2px;font-size:.95rem}
 .pname{flex:1;min-width:0;font-size:.88rem}
@@ -244,18 +260,13 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .macts{display:flex;gap:.75rem}
 .mimg{display:block;max-width:100%;max-height:14rem;border-radius:.8rem;margin-bottom:.3rem;cursor:zoom-in}
 #chat .cform{padding:.7rem;border-top:1px solid var(--edge);margin:0}
-
-/* ================= EXPLORE, REELS & PROFILE ================= */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .tile{position:relative;aspect-ratio:1;padding:0;border:0;background:var(--field);overflow:hidden;cursor:pointer;display:grid}
 .tile img{width:100%;height:100%;object-fit:cover}
 .tile .tt{padding:.45rem;font-size:.72rem;text-align:left;overflow:hidden;color:var(--text)}
-.tile .multi{position:absolute;top:.35rem;right:.35rem;width:1rem;height:1rem}
-
 .reel-card{position:relative;border-radius:1.2rem;overflow:hidden;background:#000;margin-bottom:1rem;border:1px solid var(--edge)}
 .reel-card video,.reel-card iframe{width:100%;aspect-ratio:9/14;max-height:72vh;object-fit:cover;display:block;border:0}
 .reel-meta{padding:.8rem 1rem;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));color:#fff}
-
 .pcard{display:flex;gap:1rem;align-items:center;padding:1rem;margin-bottom:.9rem}
 .pcard .ring .av,.pcard .ring .ini{width:4.4rem;height:4.4rem;font-size:1.5rem}
 .pinfo{flex:1;min-width:0}
@@ -264,19 +275,16 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 .statbtn{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .bio{font-size:.84rem;margin:.2rem 0 .6rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .lockbox{padding:1.5rem 1rem;text-align:center;color:var(--muted);font-size:.88rem}
-.lockbox b{display:block;color:var(--text);font-size:1rem;margin-bottom:.25rem}
 
-/* Bottom Navigation */
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:460px;bottom:0;z-index:20;display:flex;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
 #tabs button{flex:1;position:relative;background:none;border:0;padding:.6rem .2rem;color:var(--muted);font-weight:700;font-size:.68rem;cursor:pointer;display:grid;justify-items:center;gap:.18rem}
 #tabs button[aria-current=page]{color:var(--text)}
 #tabs svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #msgDot{position:absolute;top:.5rem;left:calc(50% + .55rem)}
 
-/* Story Viewer, Image Lightbox & Dialogs */
-#sv,#imgView{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
+#sv,#imgView{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
 #svImg,#imgViewPic{max-width:100%;max-height:92vh;object-fit:contain;border-radius:.4rem}
-#imgViewClose{position:fixed;top:calc(.85rem + env(safe-area-inset-top,0px));right:1rem;z-index:36;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:2.3rem;height:2.3rem;border-radius:50%;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
+#imgViewClose{position:fixed;top:calc(.85rem + env(safe-area-inset-top,0px));right:1rem;z-index:46;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:2.3rem;height:2.3rem;border-radius:50%;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
 #svBars{position:absolute;top:calc(.6rem + env(safe-area-inset-top,0px));left:.6rem;right:.6rem;display:flex;gap:4px;z-index:2}
 #svBars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden;position:relative}
 #svBars i.done{background:#fff}
@@ -291,15 +299,12 @@ input:focus,textarea:focus{border-color:#0095f6;outline:none}
 #svFoot input{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
 .emo{background:none;border:0;font-size:1.35rem;cursor:pointer;padding:0 .1rem}
 
-dialog{border:1px solid var(--edge);background:var(--surface);color:var(--text);border-radius:1.25rem;padding:1.25rem;width:min(31rem,calc(100% - 2rem));max-height:90vh;overflow:auto}
+dialog{border:1px solid var(--edge);background:var(--surface);color:var(--text);border-radius:1.25rem;padding:1.25rem;width:min(420px,calc(100% - 2rem));max-height:90vh;overflow:auto;z-index:40}
 dialog::backdrop{background:rgba(0,0,0,.72)}
-dialog h2{margin:0 0 .6rem;font-size:1.05rem}
-dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
 .menuwrap{position:relative}
-#menu{position:absolute;right:0;top:calc(100% + .4rem);display:grid;gap:.35rem;padding:.5rem;min-width:9.5rem;z-index:15}
+#menu{position:absolute;right:0;top:calc(100% + .4rem);display:grid;gap:.35rem;padding:.5rem;min-width:9.5rem;z-index:30}
 #menu .btn{text-align:left}
 .mem{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem 0;border-bottom:1px solid var(--edge);font-size:.8rem}
-.mem small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .chk{display:flex;align-items:center;gap:.6rem;font-weight:600;margin:.65rem 0}
 .chk input{width:auto}
 .stats2{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
@@ -310,174 +315,170 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
 .sk{border-radius:.75rem;background:linear-gradient(90deg,var(--field) 25%,rgba(148,163,184,.18) 50%,var(--field) 75%);background-size:200% 100%;animation:sh 1.3s infinite}
 .sk.a{height:2.1rem;width:48%}.sk.b{height:12.5rem}.sk.c{height:1rem;width:68%}
 @keyframes sh{to{background-position:-200% 0}}
-.toast{position:fixed;left:50%;bottom:calc(4.6rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.15);padding:.55rem 1rem;border-radius:.8rem;font-size:.82rem;font-weight:700;z-index:50}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.toast{position:fixed;left:50%;bottom:calc(4.6rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.15);padding:.55rem 1rem;border-radius:.8rem;font-size:.82rem;font-weight:700;z-index:60}
 </style>
 </head>
 <body>
+<div id="rotateGuard">
+  <b>Rotate to Portrait</b>
+  <p>SCMCH Vault is locked to vertical mode for iPad and phone screens.</p>
+</div>
+
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="layer">
+<canvas id="trackCanvas" aria-hidden="true"></canvas>
+<div id="appWall" aria-hidden="true"></div>
 
-<header class="hidden" id="bar"><div class="in">
-  <div class="brandrow">
-    <div class="logo-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" style="width:1.2rem;height:1.2rem;fill:none;stroke:#fff;stroke-width:2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>
+<div class="app-shell layer">
+  <header class="hidden" id="bar"><div class="in">
+    <div class="brandrow">
+      <div class="logo-mark" aria-hidden="true">V</div>
+      <div class="brand"><b class="siteTitle">College Memory Vault</b><span id="who"></span></div>
     </div>
-    <div class="brand"><b class="siteTitle">College Memory Vault</b><span id="who"></span></div>
-  </div>
-  <div class="row">
-    <button class="icon-btn" id="newBtn" type="button" aria-label="Create post"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>
-    <button class="icon-btn" id="bellBtn" type="button" aria-label="Activity"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span id="bellDot" class="dot hidden"></span></button>
-    <div class="menuwrap">
-      <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div id="menu" class="glass hidden">
-        <button class="btn" id="themeBtn" type="button">Light / Dark mode</button>
-        <button class="btn" id="cfBtn" type="button">Close Friends</button>
-        <button class="btn hidden" id="admBtn" type="button">Admin Panel</button>
-        <button class="btn" id="outBtn" type="button">Log out</button>
-      </div>
-    </div>
-  </div>
-</div></header>
-
-<main>
-  <div class="notice hidden" id="setup"><b>Setup needed.</b> Paste your Firebase keys in CONFIG inside index.html.</div>
-
-  <!-- MODERN INSTAGRAM-INSPIRED LOGIN INTERFACE -->
-  <section id="login">
-    <div class="login-showcase" aria-hidden="true">
-      <div class="phone-card left">
-        <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
-        <div class="pc-art"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-        <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
-      </div>
-      <div class="phone-card right">
-        <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
-        <div class="pc-art"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
-        <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
-      </div>
-      <div class="phone-card center">
-        <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
-        <div class="pc-art"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
-        <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
-      </div>
-    </div>
-
-    <div class="login-head">
-      <div class="inst-badge">Sri Chamundeshwari Medical College Hospital</div>
-      <h1 class="siteTitle">College Memory Vault</h1>
-      <p id="tagline">Share photos, stories, reels, and notes with your batch.</p>
-    </div>
-
-    <div class="auth-card">
-      <div class="pill-tabs" role="tablist">
-        <button role="tab" id="tabS" aria-selected="true">Student</button>
-        <button role="tab" id="tabA" aria-selected="false">Admin</button>
-      </div>
-
-      <div id="stu">
-        <div id="step1">
-          <button class="google-btn" id="gBtn" type="button">
-            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
-            Continue with Google
-          </button>
-          <div class="divider">Private Batch Access</div>
-          <p style="margin:0;font-size:.78rem;color:var(--muted);text-align:center">Sign in with your Google account and enter your batch passcode to unlock the vault.</p>
+    <div class="row">
+      <button class="icon-btn" id="newBtn" type="button" aria-label="Create post"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>
+      <button class="icon-btn" id="bellBtn" type="button" aria-label="Activity"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span id="bellDot" class="dot hidden"></span></button>
+      <div class="menuwrap">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div id="menu" class="glass hidden">
+          <button class="btn" id="themeBtn" type="button">Light / Dark mode</button>
+          <button class="btn" id="cfBtn" type="button">Close Friends</button>
+          <button class="btn hidden" id="admBtn" type="button">Admin Panel</button>
+          <button class="btn" id="outBtn" type="button">Log out</button>
         </div>
-        <div id="step2" class="hidden">
-          <div class="chip"><img id="gpic" alt=""><div><b id="gname"></b><br><span id="gmail"></span></div></div>
-          <label for="code">Batch passcode</label>
-          <input type="password" id="code" placeholder="Enter batch passcode" autocomplete="off">
-          <button class="btn ig wide" id="enterBtn" type="button">Enter Vault</button>
-          <button class="btn wide" id="otherBtn" type="button" style="margin-top:.45rem">Switch Google account</button>
+      </div>
+    </div>
+  </div></header>
+
+  <main>
+    <div class="notice hidden" id="setup"><b>Setup needed.</b> Paste your Firebase keys in CONFIG inside index.html.</div>
+
+    <section id="login">
+      <div class="login-head">
+        <div class="inst-badge">Sri Chamundeshwari Medical College Hospital</div>
+        <h1 class="siteTitle">COLLEGE MEMORY <span>VAULT</span></h1>
+        <p id="tagline">Share photos, stories, reels, and notes with your batch.</p>
+      </div>
+
+      <div class="login-showcase" aria-hidden="true">
+        <div class="mini-stack">
+          <div class="phone-card">
+            <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
+            <div class="pc-art"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
+          </div>
+          <div class="phone-card center">
+            <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
+            <div class="pc-art"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+            <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
+          </div>
+          <div class="phone-card">
+            <div class="pc-head"><span class="pc-dot"></span><span class="pc-line"></span></div>
+            <div class="pc-art"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+            <div class="pc-foot"><svg class="pc-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="pc-line"></span></div>
+          </div>
         </div>
       </div>
 
-      <form id="adm" class="hidden">
-        <label for="au">Admin username</label><input type="text" id="au" autocomplete="username" required>
-        <label for="ap">Admin password</label><input type="password" id="ap" autocomplete="current-password" required>
-        <button class="btn main wide" type="submit">Log in as Admin</button>
-      </form>
-      <div class="err" id="lerr" role="alert"></div>
-    </div>
+      <div class="auth-card">
+        <div class="pill-tabs" role="tablist">
+          <button role="tab" id="tabS" aria-selected="true">Student</button>
+          <button role="tab" id="tabA" aria-selected="false">Admin</button>
+        </div>
 
-    <div class="login-foot">Members only &middot; End-to-end batch community</div>
-  </section>
+        <div id="stu">
+          <div id="step1">
+            <button class="google-btn" id="gBtn" type="button">
+              <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+              Continue with Google
+            </button>
+            <div class="divider">Private Batch Access</div>
+            <p style="margin:0;font-size:.78rem;color:var(--muted);text-align:center">Sign in with your Google account and enter your batch passcode to unlock the vault.</p>
+          </div>
+          <div id="step2" class="hidden">
+            <div class="chip"><img id="gpic" alt=""><div><b id="gname"></b><br><span id="gmail"></span></div></div>
+            <label for="code">Batch passcode</label>
+            <input type="password" id="code" placeholder="Enter batch passcode" autocomplete="off">
+            <button class="btn race wide" id="enterBtn" type="button">ENTER VAULT</button>
+            <button class="btn wide" id="otherBtn" type="button" style="margin-top:.45rem">Switch Google account</button>
+          </div>
+        </div>
 
-  <!-- HOME FEED -->
-  <section id="feed" class="hidden">
-    <div id="noticeBar" class="noticebar hidden" role="status"></div>
-    <div id="storyBar" class="stories"></div>
-    <div class="seg"><button type="button" id="segAll" aria-selected="true">For you</button><button type="button" id="segFol" aria-selected="false">Following</button></div>
-    <div id="posts"></div>
-  </section>
+        <form id="adm" class="hidden">
+          <label for="au">Admin username</label><input type="text" id="au" autocomplete="username" required>
+          <label for="ap">Admin password</label><input type="password" id="ap" autocomplete="current-password" required>
+          <button class="btn main wide" type="submit">Log in as Admin</button>
+        </form>
+        <div class="err" id="lerr" role="alert"></div>
+      </div>
 
-  <!-- EXPLORE & SEARCH -->
-  <section id="searchView" class="hidden">
-    <input type="text" id="q" placeholder="Search batchmates or #tags" aria-label="Search" autocomplete="off" style="margin-bottom:.8rem">
-    <h3 id="expH" style="font-size:.95rem;margin:.4rem 0 .6rem">Explore</h3>
-    <div id="explore" class="grid3"></div>
-    <h3 id="pplH" style="font-size:.95rem;margin:1rem 0 .6rem">Batchmates</h3>
-    <div id="people"></div>
-  </section>
+      <div class="login-foot">Members only &middot; Vertical batch community</div>
+    </section>
 
-  <!-- REELS / CLIPS -->
-  <section id="reelsView" class="hidden">
-    <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Reels &amp; Songs</h2>
-    <div id="reelsList"></div>
-  </section>
+    <section id="feed" class="hidden">
+      <div id="noticeBar" class="noticebar hidden" role="status"></div>
+      <div id="storyBar" class="stories"></div>
+      <div class="seg"><button type="button" id="segAll" aria-selected="true">For you</button><button type="button" id="segFol" aria-selected="false">Following</button></div>
+      <div id="posts"></div>
+    </section>
 
-  <!-- DIRECT MESSAGES & NOTES -->
-  <section id="msgView" class="hidden">
-    <div id="notesBar" class="notes-row"></div>
-    <div id="inbox"></div>
-    <div id="chat" class="glass hidden">
-      <div class="row" style="padding:.75rem"><button class="btn" id="back" type="button">Back</button><b id="chatName"></b></div>
-      <div id="msgs" aria-live="polite"></div>
-      <form id="mform" class="cform">
-        <button type="button" class="btn" id="mpic" aria-label="Send photo">📷</button>
-        <input type="file" id="mfile" accept="image/*" class="hidden">
-        <input type="text" id="mtext" maxlength="1000" required placeholder="Message..." aria-label="Message">
-        <button class="btn main" type="submit">Send</button>
-      </form>
-    </div>
-  </section>
+    <section id="searchView" class="hidden">
+      <input type="text" id="q" placeholder="Search batchmates" aria-label="Search" autocomplete="off" style="margin-bottom:.8rem">
+      <h3 id="expH" style="font-size:.95rem;margin:.4rem 0 .6rem">Explore</h3>
+      <div id="explore" class="grid3"></div>
+      <h3 id="pplH" style="font-size:.95rem;margin:1rem 0 .6rem">Batchmates</h3>
+      <div id="people"></div>
+    </section>
 
-  <!-- PROFILE -->
-  <section id="profView" class="hidden">
-    <button class="btn" id="profBack" type="button" style="margin-bottom:.75rem">Back</button>
-    <div id="prof"></div>
-    <div id="profHighlights" class="stories"></div>
-    <div id="profPosts"></div>
-  </section>
+    <section id="reelsView" class="hidden">
+      <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Reels &amp; Songs</h2>
+      <div id="reelsList"></div>
+    </section>
 
-  <!-- NOTIFICATIONS & FOLLOW REQUESTS -->
-  <section id="notifView" class="hidden">
-    <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Follow Requests</h2>
-    <div id="reqBox" style="margin-bottom:1.1rem"></div>
-    <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Notifications</h2>
-    <div id="notifs"></div>
-  </section>
+    <section id="msgView" class="hidden">
+      <div id="notesBar" class="notes-row"></div>
+      <div id="inbox"></div>
+      <div id="chat" class="glass hidden">
+        <div class="row" style="padding:.75rem"><button class="btn" id="back" type="button">Back</button><b id="chatName"></b></div>
+        <div id="msgs" aria-live="polite"></div>
+        <form id="mform" class="cform">
+          <button type="button" class="btn" id="mpic" aria-label="Send photo">📷</button>
+          <input type="file" id="mfile" accept="image/*" class="hidden">
+          <input type="text" id="mtext" maxlength="1000" required placeholder="Message..." aria-label="Message">
+          <button class="btn main" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
 
-  <!-- HASHTAG VIEW -->
-  <section id="tagView" class="hidden">
-    <button class="btn" id="tagBack" type="button">Back</button>
-    <h2 id="tagH" style="font-size:1.1rem;margin:.8rem 0"></h2>
-    <div id="tagGrid"></div>
-  </section>
-</main>
+    <section id="profView" class="hidden">
+      <button class="btn" id="profBack" type="button" style="margin-bottom:.75rem">Back</button>
+      <div id="prof"></div>
+      <div id="profHighlights" class="stories"></div>
+      <div id="profPosts"></div>
+    </section>
+
+    <section id="notifView" class="hidden">
+      <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Follow Requests</h2>
+      <div id="reqBox" style="margin-bottom:1.1rem"></div>
+      <h2 style="font-size:1.1rem;margin:.2rem 0 .8rem">Notifications</h2>
+      <div id="notifs"></div>
+    </section>
+
+    <section id="tagView" class="hidden">
+      <button class="btn" id="tagBack" type="button">Back</button>
+      <h2 id="tagH" style="font-size:1.1rem;margin:.8rem 0"></h2>
+      <div id="tagGrid"></div>
+    </section>
+  </main>
 </div>
 
 <input type="file" id="picFile" accept="image/*" class="hidden">
 <input type="file" id="storyFile" accept="image/*" class="hidden">
 
-<!-- PHOTO LIGHTBOX -->
 <div id="imgView" class="hidden" role="dialog" aria-label="Photo viewer">
   <button type="button" id="imgViewClose" aria-label="Close photo">&#10005;</button>
   <img id="imgViewPic" alt="Full photo">
 </div>
 
-<!-- STORY VIEWER -->
 <div id="sv" class="hidden" role="dialog" aria-label="Story">
   <div id="svBars"></div>
   <div id="svTop"><div id="svWho"></div><button type="button" id="svClose" aria-label="Close">&#10005;</button></div>
@@ -486,13 +487,11 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
   <div id="svFoot"></div>
 </div>
 
-<!-- DIALOGS -->
 <dialog id="listDlg"><div class="row" style="justify-content:space-between"><h2 id="listT"></h2><button class="btn" id="listClose" type="button">Close</button></div><div id="listBox"></div></dialog>
 <dialog id="sendDlg"><div class="row" style="justify-content:space-between"><h2>Share</h2><button class="btn" id="sendClose" type="button">Close</button></div><div id="sendBox"></div></dialog>
 <dialog id="postDlg"><button class="btn" id="postClose" type="button">Close</button><div id="postBox"></div></dialog>
 <dialog id="askDlg"><h2 id="askT"></h2><textarea id="askV" rows="3"></textarea><div class="row" style="justify-content:flex-end;margin-top:.9rem"><button type="button" class="btn" id="askNo">Cancel</button><button type="button" class="btn main" id="askYes">Save</button></div></dialog>
 
-<!-- BOTTOM NAVIGATION (5 TABS LIKE INSTAGRAM) -->
 <nav id="tabs" class="hidden" aria-label="Sections">
   <button type="button" data-v="feed" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
   <button type="button" data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
@@ -501,11 +500,10 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
   <button type="button" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
 </nav>
 
-<!-- NEW POST MODAL -->
 <dialog id="dlg">
   <h2>Create new post</h2>
   <form id="pform">
-    <label for="file">Photos (up to 3)</label>
+    <label for="file">Photos (up to 2 to stay under Firestore limit)</label>
     <input type="file" id="file" accept="image/*" multiple>
     <div id="prevs" class="row" style="margin-top:.55rem"></div>
     <label for="cap">Caption (use #hashtags)</label>
@@ -522,7 +520,6 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
   </form>
 </dialog>
 
-<!-- ADMIN PANEL -->
 <dialog id="panel">
   <div class="row" style="justify-content:space-between"><h2>Admin Panel</h2><button class="btn" id="closeP">Close</button></div>
   <h3>Batch Passcode</h3>
@@ -545,132 +542,186 @@ dialog h3{margin:1.1rem 0 .3rem;font-size:.88rem}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,setDoc,query,orderBy,limit,where,getDoc,getDocs,writeBatch,onSnapshot,doc,updateDoc,deleteDoc,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,setDoc,query,orderBy,limit,where,getDoc,onSnapshot,doc,updateDoc,deleteDoc,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ====== CONFIG ====== */
 const CONFIG = {apiKey:"AIzaSyCBzYWfg-9PsIf41g4cq5axF5z_P_BxgX4",authDomain:"scmch-vault.firebaseapp.com",projectId:"scmch-vault",appId:"1:262025222572:web:47aa35443b875b520bc209"};
 const ADMIN_USERNAME = "sachith p gowda";
 const ADMIN_EMAIL = "admin@scmch.app";
-/* ==================== */
 
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* ---------- Modern Ambient Canvas Background ---------- */
-const cv=$("bg"), cx=cv.getContext("2d");
-let W,H,t=0,inAppView=false;
-const orbs=[
-  {x:.2,y:.22,r:.38,c:"rgba(220,39,67,.16)",vx:.0004,vy:.0003},
-  {x:.82,y:.28,r:.42,c:"rgba(56,189,248,.14)",vx:-.0003,vy:.0004},
-  {x:.5,y:.82,r:.45,c:"rgba(188,24,136,.15)",vx:.0002,vy:-.0003}
-];
-function fit(){W=cv.width=innerWidth;H=cv.height=innerHeight;if(still)drawBg()}
-function drawBg(){
-  cx.clearRect(0,0,W,H);
-  if(document.body.classList.contains("theme-light"))return;
-  const u=Math.max(W,H);
-  orbs.forEach(o=>{
-    if(!still){
-      o.x+=o.vx;o.y+=o.vy;
-      if(o.x<.05||o.x>.95)o.vx*=-1;
-      if(o.y<.05||o.y>.95)o.vy*=-1;
+const tc = $("trackCanvas"), tctx = tc.getContext("2d");
+const bgc = $("bg"), bgx = bgc.getContext("2d");
+const wallCanvas = document.createElement("canvas");
+wallCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;filter:blur(2px) saturate(1.25);";
+$("appWall").prepend(wallCanvas);
+const wctx = wallCanvas.getContext("2d");
+
+let W=0,H=0,simT=0,wallT=0,inAppView=false,wallRaf=0;
+const sparks=[];
+function resizeCanvas(){
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  [tc,bgc,wallCanvas].forEach(c=>{c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext("2d").setTransform(dpr,0,0,dpr,0,0)});
+}
+addEventListener("resize", resizeCanvas); resizeCanvas();
+
+function drawTrackScene(){
+  bgx.clearRect(0,0,W,H);
+  tctx.clearRect(0,0,W,H);
+  if(inAppView || document.body.classList.contains("theme-light")) return;
+
+  simT += 0.018;
+  const horizonY = H * 0.34;
+  const sway = Math.sin(simT * 0.85) * (W * 0.14);
+
+  const sky = tctx.createLinearGradient(0,0,0,horizonY+60);
+  sky.addColorStop(0,"#1d3557");
+  sky.addColorStop(.52,"#457b9d");
+  sky.addColorStop(1,"#161b26");
+  tctx.fillStyle = sky;
+  tctx.fillRect(0,0,W,horizonY+60);
+
+  tctx.fillStyle = "rgba(15,23,42,.72)";
+  tctx.fillRect(0, horizonY*0.24, W*0.42, horizonY*0.76);
+  tctx.fillRect(W*0.68, horizonY*0.46, W*0.32, horizonY*0.54);
+
+  const road = tctx.createLinearGradient(0,horizonY,0,H);
+  road.addColorStop(0,"#1e293b");
+  road.addColorStop(.45,"#111827");
+  road.addColorStop(1,"#060911");
+  tctx.fillStyle = road;
+  tctx.beginPath();
+  tctx.moveTo(W*0.43 + sway*0.35, horizonY);
+  tctx.lineTo(W*0.59 + sway*0.35, horizonY);
+  tctx.lineTo(W*1.12 + sway, H);
+  tctx.lineTo(-W*0.12 + sway, H);
+  tctx.closePath();
+  tctx.fill();
+
+  for(let i=0;i<26;i++){
+    const p0 = Math.pow(i/26, 1.75);
+    const p1 = Math.pow((i+1)/26, 1.75);
+    const y0 = horizonY + p0*(H-horizonY);
+    const y1 = horizonY + p1*(H-horizonY);
+    const half0 = (0.08 + p0*0.56)*W;
+    const half1 = (0.08 + p1*0.56)*W;
+    const cx0 = W*0.5 + sway*(0.35 + p0*0.85);
+    const cx1 = W*0.5 + sway*(0.35 + p1*0.85);
+    const phase = (i + Math.floor(simT*18)) % 2 === 0;
+    tctx.fillStyle = phase ? "#ef4444" : "#f8fafc";
+    tctx.beginPath();
+    tctx.moveTo(cx0+half0, y0); tctx.lineTo(cx0+half0*1.12, y0);
+    tctx.lineTo(cx1+half1*1.12, y1); tctx.lineTo(cx1+half1, y1);
+    tctx.closePath(); tctx.fill();
+
+    if(phase){
+      tctx.fillStyle = "rgba(255,255,255,.32)";
+      tctx.beginPath();
+      tctx.moveTo(cx0-half0*0.03, y0); tctx.lineTo(cx0+half0*0.03, y0);
+      tctx.lineTo(cx1+half1*0.03, y1); tctx.lineTo(cx1-half1*0.03, y1);
+      tctx.closePath(); tctx.fill();
     }
-    const g=cx.createRadialGradient(o.x*W,o.y*H,0,o.x*W,o.y*H,u*o.r);
-    g.addColorStop(0,o.c);g.addColorStop(1,"rgba(6,9,19,0)");
-    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  }
+
+  const carX = W*0.54 + Math.sin(simT*1.7)*W*0.08;
+  const carY = H*0.67 + Math.cos(simT*3.4)*5;
+  const carW = Math.min(W*0.54, 245);
+  const carH = carW * 0.36;
+  tctx.save();
+  tctx.translate(carX, carY);
+  tctx.rotate(-0.055 + Math.sin(simT*1.7)*0.035);
+
+  const glow = tctx.createRadialGradient(0, carH*0.45, 8, 0, carH*0.45, carW*0.65);
+  glow.addColorStop(0,"rgba(239,68,68,.42)");
+  glow.addColorStop(1,"rgba(239,68,68,0)");
+  tctx.fillStyle = glow;
+  tctx.fillRect(-carW*0.7, -carH*0.3, carW*1.4, carH*1.3);
+
+  tctx.fillStyle = "#0f172a";
+  tctx.beginPath();
+  tctx.moveTo(-carW*0.48, carH*0.25);
+  tctx.lineTo(-carW*0.42, -carH*0.28);
+  tctx.lineTo(-carW*0.12, -carH*0.52);
+  tctx.lineTo(carW*0.25, -carH*0.46);
+  tctx.lineTo(carW*0.5, -carH*0.08);
+  tctx.lineTo(carW*0.47, carH*0.32);
+  tctx.closePath();
+  tctx.fill();
+
+  tctx.fillStyle = "#1e293b";
+  tctx.fillRect(-carW*0.54, -carH*0.64, carW*0.28, carH*0.12);
+
+  tctx.fillStyle = "#ff2a2a";
+  tctx.shadowColor = "#ff2a2a";
+  tctx.shadowBlur = 18;
+  tctx.fillRect(-carW*0.46, -carH*0.05, carW*0.24, carH*0.11);
+  tctx.shadowBlur = 0;
+
+  tctx.fillStyle = "#020617";
+  [[-carW*0.28, carH*0.34],[carW*0.29, carH*0.34]].forEach(([wx,wy])=>{
+    tctx.beginPath(); tctx.ellipse(wx, wy, carW*0.11, carH*0.2, 0, 0, Math.PI*2); tctx.fill();
   });
-  if(!inAppView){
-    cx.strokeStyle="rgba(255,255,255,.03)";cx.lineWidth=1;
-    const step=48;
-    for(let x=0;x<W;x+=step){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
-    for(let y=0;y<H;y+=step){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
-  }
-}
-function loop(){t++;drawBg();requestAnimationFrame(loop)}
-addEventListener("resize",fit);fit();if(!still)loop();
+  tctx.restore();
 
-/* ---------- Pixel-grid Scan Loader (scale-wave) ---------- */
-const FONT_3X5 = {
-  A:["010","101","111","101","101"],G:["011","100","101","101","011"],
-  I:["111","010","010","010","111"],L:["100","100","100","100","111"],
-  N:["101","111","111","101","101"],S:["011","100","010","001","110"],
-  Y:["101","101","010","010","010"]
-};
-function buildTextMask(word,cols,rows,cell,gap){
-  const mask=new Uint8Array(cols*rows),up=String(word||"").toUpperCase(),u=cell+gap,gw=3*u,gh=5*u;
-  const tw=Math.max(u,up.length*gw+Math.max(0,up.length-1)*u),sx=Math.floor((cols*u-tw)/2),sy=Math.floor((rows*u-gh)/2);
-  for(let ci=0;ci<up.length;ci++){
-    const pat=FONT_3X5[up[ci]];if(!pat)continue;
-    const gx=sx+ci*(gw+u);
-    for(let ry=0;ry<5;ry++)for(let rx=0;rx<3;rx++)if(pat[ry][rx]==="1"){
-      const px=gx+rx*u,py=sy+ry*u;
-      for(let dy=0;dy<cell;dy++)for(let dx=0;dx<cell;dx++){
-        const c=Math.floor((px+dx)/u),r=Math.floor((py+dy)/u);
-        if(c>=0&&c<cols&&r>=0&&r<rows)mask[r*cols+c]=1;
-      }
-    }
+  if(Math.random() < 0.55){
+    sparks.push({x:carX-carW*0.46,y:carY+carH*0.06,vx:-2.2-Math.random()*3.4,vy:(Math.random()-.5)*2.4,life:1});
   }
-  return mask;
-}
-function attachScanLoader(container,img,opts={}){
-  if(still||!container||!img)return;
-  const cv=el("canvas","scan-overlay");cv.setAttribute("aria-hidden","true");container.append(cv);
-  const ctx=cv.getContext("2d"),cell=opts.cellSize??3,gap=opts.gap??1,bandH=opts.bandHeight??48,unit=cell+gap;
-  let cols=0,rows=0,mask=null,raf=0,done=false,start=0;
-  function size(){
-    const w=Math.max(1,container.clientWidth||300),h=Math.max(1,container.clientHeight||300),dpr=Math.min(devicePixelRatio||1,2);
-    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-    cols=Math.ceil(w/unit);rows=Math.ceil(h/unit);mask=buildTextMask(opts.text||"Analysing",cols,rows,cell,gap);
+  for(let i=sparks.length-1;i>=0;i--){
+    const s = sparks[i];
+    s.x += s.vx; s.y += s.vy; s.life -= 0.045;
+    if(s.life <= 0){ sparks.splice(i,1); continue; }
+    tctx.fillStyle = `rgba(251,146,60,${s.life})`;
+    tctx.fillRect(s.x, s.y, 3, 3);
   }
-  function finish(){if(done)return;done=true;cv.classList.add("done");cancelAnimationFrame(raf);setTimeout(()=>cv.remove(),480)}
-  size();new ResizeObserver(size).observe(container);
-  function frame(ts){
-    if(done)return;if(!start)start=ts;
-    const w=container.clientWidth||300,h=container.clientHeight||300,raw=((ts-start)%2200)/2200;
-    const ease=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2,bandY=ease*(h+bandH*2)-bandH;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="rgba(6,9,19,.55)";ctx.fillRect(0,0,w,h);
-    for(let r=0;r<rows;r++){
-      const y=r*unit,prox=Math.max(0,1-Math.abs(y-bandY)/bandH),wave=.5+.5*Math.sin(ts*.005+r*.35);
-      const scale=.45+prox*.55*(.75+.25*wave),sz=Math.max(1,cell*scale),off=(cell-sz)*.5,tMix=Math.min(1,r/Math.max(1,rows));
-      const cr=Math.round(59+(30-59)*tMix),cg=Math.round(130+(64-130)*tMix),cb=Math.round(246+(175-246)*tMix);
-      for(let c=0;c<cols;c++){
-        const lit=mask&&mask[r*cols+c],alpha=lit?(.45+prox*.55):(.08+prox*.28*wave);
-        ctx.fillStyle=`rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;ctx.fillRect(c*unit+off,y+off,sz,sz);
-      }
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  if(img.complete&&img.naturalWidth>0)setTimeout(finish,250);
-  else{img.addEventListener("load",()=>setTimeout(finish,230),{once:true});img.addEventListener("error",finish,{once:true});raf=requestAnimationFrame(frame)}
 }
 
-/* ---------- Photo Lightbox ---------- */
-function openPhoto(src){
-  if(!src)return;
-  $("imgViewPic").src=src;
-  $("imgView").classList.remove("hidden");
+function drawRibbonWallpaper(){
+  cancelAnimationFrame(wallRaf);
+  if(!inAppView){ wctx.clearRect(0,0,W,H); return; }
+  wallT += 0.008;
+  wctx.clearRect(0, 0, W, H);
+  const ribbons = [
+    { y:.24, amp:95, freq:.0055, thick:135, c1:"rgba(251,146,60,.55)", c2:"rgba(236,72,153,.28)", phase:0 },
+    { y:.54, amp:120, freq:.0045, thick:160, c1:"rgba(56,189,248,.52)", c2:"rgba(168,85,247,.34)", phase:1.9 },
+    { y:.80, amp:85,  freq:.0062, thick:145, c1:"rgba(192,132,252,.58)", c2:"rgba(244,63,94,.26)", phase:3.7 }
+  ];
+  ribbons.forEach(r => {
+    const grad = wctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, r.c1);
+    grad.addColorStop(1, r.c2);
+    wctx.fillStyle = grad;
+    wctx.beginPath();
+    for(let x = -40; x <= W + 40; x += 24){
+      const y = H * r.y + Math.sin(x * r.freq + wallT + r.phase) * r.amp;
+      if(x === -40) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+    }
+    for(let x = W + 40; x >= -40; x -= 24){
+      const y = H * r.y + Math.sin(x * r.freq + wallT + r.phase + 0.65) * r.amp + r.thick;
+      wctx.lineTo(x, y);
+    }
+    wctx.closePath();
+    wctx.fill();
+  });
+  if(!still) wallRaf = requestAnimationFrame(drawRibbonWallpaper);
 }
-function closePhoto(){
-  $("imgView").classList.add("hidden");
-  $("imgViewPic").src="";
-}
+
+function animLoop(){ drawTrackScene(); if(!still) requestAnimationFrame(animLoop); }
+animLoop();
+
+function openPhoto(src){ if(!src)return; $("imgViewPic").src=src; $("imgView").classList.remove("hidden"); }
+function closePhoto(){ $("imgView").classList.add("hidden"); $("imgViewPic").src=""; }
 $("imgViewClose").onclick=closePhoto;
 $("imgView").onclick=e=>{if(e.target===$("imgView"))closePhoto()};
 
-/* ---------- Firebase & State ---------- */
 if(CONFIG.apiKey.startsWith("PASTE")){$("setup").classList.remove("hidden");$("gBtn").disabled=true;throw new Error("Configure Firebase")}
 const app=initializeApp(CONFIG),auth=getAuth(app),db=getFirestore(app);
-let me=null,unlocked=false,unsubs=[],photos=[],people=[],following=new Set(),requested=new Set(),incomingReqs=[],convs=[],chatWith=null,view="feed",prevView="feed",profUid=null,profPosts=[],nFollowers=0,nFollowing=0,allPosts=[],stories=[],savedIds=new Set(),savedPosts=[],tagPosts=[],profTab="posts",feedMode="all",modalId=null,notifs=[],reports=[],cfg={},followerIds=[],followingIds=[],svGroup=null,svIdx=0,svTimer=null,members=[],bans=new Set();
+let me=null,unlocked=false,unsubs=[],profUnsubs=[],photos=[],people=[],following=new Set(),requested=new Set(),incomingReqs=[],convs=[],chatWith=null,view="feed",prevView="feed",profUid=null,profPosts=[],nFollowers=0,nFollowing=0,allPosts=[],stories=[],savedIds=new Set(),savedPosts=[],profTab="posts",feedMode="all",modalId=null,notifs=[],reports=[],cfg={},followerIds=[],followingIds=[],svGroup=null,svIdx=0,svTimer=null,members=[],bans=new Set();
 const isAdmin=()=>!!me&&me.email===ADMIN_EMAIL;
 const canViewUser=uid=>!uid||uid===me?.uid||isAdmin()||!person(uid).privateAccount||following.has(uid);
-const canMsgUser=uid=>{
-  if(!uid||uid===me?.uid)return false;
-  if(isAdmin())return true;
-  const pf=person(uid);
-  if(pf.privateAccount&&!following.has(uid))return false;
-  return true;
-};
+const canMsgUser=uid=>!!uid&&uid!==me?.uid&&(isAdmin()||!person(uid).privateAccount||following.has(uid));
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch{return JSON.parse(d)}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const closeFriends=()=>new Set(lsGet("scmch_cf","[]"));
@@ -678,22 +729,26 @@ const highlights=()=>lsGet("scmch_hl","[]");
 
 onSnapshot(doc(db,"settings","site"),s=>{
   const d=s.data()||{};
-  document.querySelectorAll(".siteTitle").forEach(e=>e.textContent=d.title||"College Memory Vault");
+  document.querySelectorAll(".siteTitle").forEach(e=>{
+    if(e.tagName==="H1") e.innerHTML=(d.title||"COLLEGE MEMORY VAULT").replace(/VAULT$/i,"<span>VAULT</span>");
+    else e.textContent=d.title||"College Memory Vault";
+  });
   document.title=d.title||"College Memory Vault";
   if(d.tagline)$("tagline").textContent=d.tagline;
   cfg={postsOff:!!d.postsOff,joinOff:!!d.joinOff,notice:d.notice||{}};
   const nb=$("noticeBar"),on=!!(cfg.notice.on&&cfg.notice.text);nb.textContent=on?cfg.notice.text:"";nb.classList.toggle("hidden",!on);
 },()=>{});
 
-/* ---------- Auth & Routing ---------- */
 function tab(a){$("tabS").setAttribute("aria-selected",!a);$("tabA").setAttribute("aria-selected",a);$("stu").classList.toggle("hidden",a);$("adm").classList.toggle("hidden",!a);$("lerr").textContent=""}
 $("tabS").onclick=()=>tab(false);$("tabA").onclick=()=>tab(true);
 $("gBtn").onclick=async()=>{$("lerr").textContent="";try{await signInWithPopup(auth,new GoogleAuthProvider())}catch{$("lerr").textContent="Google sign-in failed. Try again."}};
 $("otherBtn").onclick=()=>signOut(auth);
 $("enterBtn").onclick=async()=>{
   $("lerr").textContent="";
+  const entered = $("code").value.trim();
+  if(!entered){$("lerr").textContent="Enter the batch passcode.";return}
   try{
-    await setDoc(doc(db,"members",me.uid),{name:me.displayName||"Student",email:me.email||"",photo:me.photoURL||"",code:$("code").value,last:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,"members",me.uid),{name:me.displayName||"Student",email:me.email||"",photo:me.photoURL||"",code:entered,last:serverTimestamp()},{merge:true});
     unlocked=true;route();
   }catch{$("lerr").textContent="Invalid batch passcode or access is restricted."}
 };
@@ -707,6 +762,9 @@ $("outBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{me=u;if(!u)unlocked=false;route()});
 function route(){
   inAppView=!!me&&(isAdmin()||unlocked);
+  document.body.classList.toggle("app-active", inAppView);
+  drawTrackScene();
+  drawRibbonWallpaper();
   $("login").classList.toggle("hidden",inAppView);
   $("bar").classList.toggle("hidden",!inAppView);
   $("tabs").classList.toggle("hidden",!inAppView);
@@ -714,7 +772,9 @@ function route(){
   const g=!!me&&!isAdmin()&&!unlocked;
   $("step1").classList.toggle("hidden",g);$("step2").classList.toggle("hidden",!g);
   if(g){$("gpic").src=me.photoURL||"";$("gname").textContent=me.displayName||"Student";$("gmail").textContent=me.email||""}
-  unsubs.forEach(f=>f&&f());unsubs=[];clearTimeout(svTimer);$("sv").classList.add("hidden");
+  unsubs.forEach(f=>f&&f());unsubs=[];
+  profUnsubs.forEach(f=>f&&f());profUnsubs=[];
+  clearTimeout(svTimer);$("sv").classList.add("hidden");
   $("admBtn").classList.toggle("hidden",!(inAppView&&isAdmin()));
   if(inAppView){
     const nm=isAdmin()?"Admin":(me.displayName||"Student");
@@ -732,13 +792,12 @@ function route(){
     );
     if(isAdmin())unsubs.push(onSnapshot(collection(db,"reports"),s=>{reports=s.docs.map(d=>({id:d.id,...d.data()}));if($("panel").open)drawReports()},()=>{}));
     $("posts").replaceChildren(skel(),skel());
-    unsubs.push(onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60)),
+    unsubs.push(onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc"),limit(40)),
       s=>render(s.docs.map(d=>({id:d.id,...d.data()}))),
       ()=>$("posts").replaceChildren(el("div","glass empty","Could not load posts."))));
   }
 }
 
-/* ---------- Feed, Reels & Cards ---------- */
 const isLive=p=>!p.exp||p.exp>Date.now();
 function render(posts){
   if(posts)allPosts=posts;
@@ -751,7 +810,7 @@ function render(posts){
 function drawReels(){
   const box=$("reelsList");if(!box)return;box.replaceChildren();
   const vids=allPosts.filter(p=>isLive(p)&&canViewUser(p.uid)&&(p.song||p.video));
-  if(!vids.length){box.append(el("div","glass empty","No Reels or song clips yet. Share a post with a YouTube link to feature it here."));return}
+  if(!vids.length){box.append(el("div","glass empty","No Reels or song clips yet."));return}
   vids.forEach(p=>{
     const wrap=el("div","reel-card");
     if(p.song){const s=el("iframe");s.src="https://www.youtube-nocookie.com/embed/"+p.song;s.title="Reel";s.allow="encrypted-media";s.allowFullscreen=true;wrap.append(s)}
@@ -797,18 +856,11 @@ function card(p){
     const pics=el("div","pics"),strip=el("div","strip"),burst=el("div","burst");burst.innerHTML=IC.heart;
     imgs.forEach((s,i)=>{
       const wrap=el("div","pic-wrap"),im=el("img");im.src=s;im.alt="Photo "+(i+1);wrap.append(im);
-      attachScanLoader(wrap,im,{text:"Analysing",cellSize:3,gap:1,bandHeight:48});
       let last=0,tapTimer=null;
       wrap.onclick=()=>{
         const n=Date.now();
-        if(n-last<340){
-          clearTimeout(tapTimer);last=0;
-          burst.classList.remove("go");void burst.offsetWidth;burst.classList.add("go");
-          if(!liked)like();
-        }else{
-          last=n;
-          tapTimer=setTimeout(()=>openPhoto(s),260);
-        }
+        if(n-last<340){clearTimeout(tapTimer);last=0;burst.classList.remove("go");void burst.offsetWidth;burst.classList.add("go");if(!liked)like()}
+        else{last=n;tapTimer=setTimeout(()=>openPhoto(s),260)}
       };
       strip.append(wrap);
     });
@@ -853,15 +905,14 @@ function card(p){
   b.append(lc,cap,cm);c.append(b);return c;
 }
 
-/* ---------- Create Post ---------- */
 $("newBtn").onclick=()=>{if(cfg.postsOff&&!isAdmin()){toast("Posting is paused by admin");return}$("perr").textContent="";$("dlg").showModal()};
 $("cancel").onclick=()=>$("dlg").close();
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{let m=900,o;do{const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",.72);m-=200}while(o.length>250000&&m>300);URL.revokeObjectURL(u);o.length>270000?no():ok(o)};
+  img.onload=()=>{let m=820,o;do{const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",.68);m-=180}while(o.length>220000&&m>300);URL.revokeObjectURL(u);o.length>240000?no():ok(o)};
   img.onerror=no;img.src=u})}
 $("file").onchange=async e=>{
   photos=[];$("prevs").replaceChildren();$("perr").textContent="";
-  try{for(const f of [...e.target.files].slice(0,3)){const d=await shrink(f);photos.push(d);const im=el("img");im.src=d;im.style.cssText="height:4.5rem;border-radius:.5rem;cursor:zoom-in";im.onclick=()=>openPhoto(d);$("prevs").append(im)}}
+  try{for(const f of [...e.target.files].slice(0,2)){const d=await shrink(f);photos.push(d);const im=el("img");im.src=d;im.style.cssText="height:4.5rem;border-radius:.5rem;cursor:zoom-in";im.onclick=()=>openPhoto(d);$("prevs").append(im)}}
   catch{$("perr").textContent="Could not process one of the photos.";photos=[];$("prevs").replaceChildren()}
 };
 const ytId=s=>{const m=s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""};
@@ -878,7 +929,6 @@ $("pform").onsubmit=async e=>{
   $("pub").disabled=false;
 };
 
-/* ---------- Navigation & Views ---------- */
 function show(v){
   if(v)view=v;
   const map={feed:"feed",search:"searchView",reels:"reelsView",msgs:"msgView",prof:"profView",notifs:"notifView",tag:"tagView"};
@@ -898,7 +948,6 @@ function avatar(x,isCF=false){
   return r;
 }
 
-/* ---------- Explore & People ---------- */
 function drawExplore(){
   const box=$("explore"),q=$("q").value.trim();
   const arr=allPosts.filter(p=>isLive(p)&&canViewUser(p.uid)&&((p.images&&p.images.length)||p.image));
@@ -911,12 +960,11 @@ function followButtonFor(uid,onDone){
   const label=fl?"Following":req?"Requested":(target.privateAccount&&!isAdmin()?"Request":"Follow");
   const b=el("button","btn"+(!fl&&!req?" main":""),label);
   b.onclick=async()=>{
-    if(fl){await deleteDoc(doc(db,"follows",me.uid+"_"+uid))}
-    else if(req){await deleteDoc(doc(db,"followRequests",me.uid+"_"+uid))}
+    if(fl)await deleteDoc(doc(db,"follows",me.uid+"_"+uid));
+    else if(req)await deleteDoc(doc(db,"followRequests",me.uid+"_"+uid));
     else if(target.privateAccount&&!isAdmin()){
       await setDoc(doc(db,"followRequests",me.uid+"_"+uid),{from:me.uid,fromName:me.displayName||"Student",to:uid,createdAt:serverTimestamp()});
-      notify(uid,"request","","","req_"+me.uid+"_"+uid);
-      toast("Follow request sent");
+      notify(uid,"request","","","req_"+me.uid+"_"+uid);toast("Follow request sent");
     }else{
       await setDoc(doc(db,"follows",me.uid+"_"+uid),{from:me.uid,to:uid});
       notify(uid,"follow","","","follow_"+me.uid+"_"+uid);
@@ -936,18 +984,14 @@ function drawPeople(){
     d.append(el("b",null,x.name||"Student"));
     if(x.adm||x.verified)d.insertAdjacentHTML("beforeend",IC.tick);
     if(x.privateAccount)d.append(document.createTextNode(" "),el("span","priv-pill","Private"));
-    const f=followButtonFor(x.id);
     const av=avatar(x,cf.has(x.id));av.style.cursor="pointer";av.onclick=()=>openProfile(x.id);
-    r.append(av,d,f);
-    if(canMsgUser(x.id)){
-      const m=el("button","btn","Message");m.onclick=()=>openChat(x.id);r.append(m);
-    }
+    r.append(av,d,followButtonFor(x.id));
+    if(canMsgUser(x.id)){const m=el("button","btn","Message");m.onclick=()=>openChat(x.id);r.append(m)}
     box.append(r);
   });
 }
 $("q").oninput=drawPeople;
 
-/* ---------- Notes & DMs ---------- */
 function drawNotes(){
   const bar=$("notesBar");if(!bar||!me)return;bar.replaceChildren();
   const myPf=person(me.uid),myNote=myPf.note&&myPf.noteExp>Date.now()?myPf.note:"Leave a note...";
@@ -977,7 +1021,7 @@ function drawInbox(){
 }
 let unsubChat=null;
 function openChat(uid){
-  if(!canMsgUser(uid)){toast("This account is private. Follow them first to send messages.");return}
+  if(!canMsgUser(uid)){toast("Follow this private account first.");return}
   chatWith=uid;show("msgs");$("inbox").classList.add("hidden");$("chat").classList.remove("hidden");
   $("chatName").textContent=person(uid).name||"Student";
   if(unsubChat)unsubChat();
@@ -992,11 +1036,7 @@ function drawMsgs(list){
   list.forEach(m=>{
     const mine=m.from===me.uid,w=el("div","mrow "+(mine?"me":"them")),b=el("div","bub "+(mine?"me":"them"),m.unsent?"Message unsent":m.text),acts=el("div","macts hidden");
     if(m.unsent)b.classList.add("gone");
-    if(!m.unsent&&m.image){
-      const im=el("img","mimg");im.src=m.image;im.alt="Sent photo";
-      im.onclick=e=>{e.stopPropagation();openPhoto(m.image)};
-      b.prepend(im);
-    }
+    if(!m.unsent&&m.image){const im=el("img","mimg");im.src=m.image;im.alt="Sent photo";im.onclick=e=>{e.stopPropagation();openPhoto(m.image)};b.prepend(im)}
     if(mine&&!m.unsent){const u=el("button","lnk","Unsend");u.onclick=()=>updateDoc(doc(db,"dms",cid,"messages",m.id),{text:"",unsent:true});acts.append(u)}
     b.onclick=()=>{if(!m.unsent)acts.classList.toggle("hidden")};
     w.append(b,acts);box.append(w);
@@ -1014,7 +1054,6 @@ async function sendDM(to,text,extra){
   await addDoc(collection(db,"dms",id,"messages"),{from:me.uid,text:text||"",createdAt:serverTimestamp(),...(extra||{})});
 }
 
-/* ---------- Stories & Highlights ---------- */
 const seen=()=>new Set(lsGet("scmch_seen","[]"));
 function markSeen(id){const s=seen();s.add(id);lsSet("scmch_seen",[...s].slice(-300))}
 function storyGroups(){
@@ -1044,10 +1083,7 @@ function showStory(){
   if(s.uid===me.uid){
     foot.append(el("span",null,"Seen by "+(s.views||[]).length));
     const hl=el("button","btn","Highlight");
-    hl.onclick=async()=>{
-      const title=await askText("Highlight title","Memories",24);
-      if(title){const list=highlights();list.unshift({title,image:s.image});lsSet("scmch_hl",list.slice(0,12));toast("Added to Highlights")}
-    };
+    hl.onclick=async()=>{const title=await askText("Highlight title","Memories",24);if(title){const list=highlights();list.unshift({title,image:s.image});lsSet("scmch_hl",list.slice(0,12));toast("Added to Highlights")}};
     const d=el("button","btn","Delete");d.onclick=()=>deleteDoc(doc(db,"stories",s.id)).then(closeStories);
     foot.append(hl,d);
   }else{
@@ -1062,19 +1098,17 @@ function showStory(){
   markSeen(s.id);svTimer=setTimeout(()=>{svIdx++;showStory()},5000);
 }
 $("svNext").onclick=()=>{svIdx++;showStory()};$("svPrev").onclick=()=>{svIdx=Math.max(0,svIdx-1);showStory()};$("svClose").onclick=closeStories;
-$("storyFile").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  await addDoc(collection(db,"stories"),{uid:me.uid,name:me.displayName||"Student",image:await shrink(f),createdAt:serverTimestamp(),exp:Date.now()+86400000,views:[]});
-  toast("Story posted for 24h");
-};
+$("storyFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;await addDoc(collection(db,"stories"),{uid:me.uid,name:me.displayName||"Student",image:await shrink(f),createdAt:serverTimestamp(),exp:Date.now()+86400000,views:[]});toast("Story posted for 24h")};
 
-/* ---------- Profile, Privacy, Follow Requests & Highlights ---------- */
 function openProfile(uid){
+  profUnsubs.forEach(f=>f&&f());profUnsubs=[];
   if(view!=="prof")prevView=view;
   profUid=uid;profTab="posts";
-  onSnapshot(query(collection(db,"posts"),where("uid","==",uid),limit(60)),s=>{profPosts=s.docs.map(d=>({id:d.id,...d.data()}));drawProfile()});
-  onSnapshot(query(collection(db,"follows"),where("to","==",uid)),s=>{nFollowers=s.size;followerIds=s.docs.map(d=>d.data().from);drawProfile()});
-  onSnapshot(query(collection(db,"follows"),where("from","==",uid)),s=>{nFollowing=s.size;followingIds=s.docs.map(d=>d.data().to);drawProfile()});
+  profUnsubs.push(
+    onSnapshot(query(collection(db,"posts"),where("uid","==",uid),limit(40)),s=>{profPosts=s.docs.map(d=>({id:d.id,...d.data()}));drawProfile()}),
+    onSnapshot(query(collection(db,"follows"),where("to","==",uid)),s=>{nFollowers=s.size;followerIds=s.docs.map(d=>d.data().from);drawProfile()}),
+    onSnapshot(query(collection(db,"follows"),where("from","==",uid)),s=>{nFollowing=s.size;followingIds=s.docs.map(d=>d.data().to);drawProfile()})
+  );
   show("prof");
 }
 function drawProfile(){
@@ -1092,11 +1126,9 @@ function drawProfile(){
   if(!own){
     row.append(followButtonFor(profUid,drawProfile));
     const cf=closeFriends(),cfb=el("button","btn",cf.has(profUid)?"★ Close Friend":"☆ Close Friend");
-    cfb.onclick=()=>{const s=closeFriends();s.has(profUid)?s.delete(profUid):s.add(profUid);lsSet("scmch_cf",[...s]);drawProfile();toast(s.has(profUid)?"Added to Close Friends":"Removed from Close Friends")};
+    cfb.onclick=()=>{const s=closeFriends();s.has(profUid)?s.delete(profUid):s.add(profUid);lsSet("scmch_cf",[...s]);drawProfile()};
     row.append(cfb);
-    if(canMsgUser(profUid)){
-      const m=el("button","btn","Message");m.onclick=()=>openChat(profUid);row.append(m);
-    }
+    if(canMsgUser(profUid)){const m=el("button","btn","Message");m.onclick=()=>openChat(profUid);row.append(m)}
   }else{
     const cb=el("button","btn","Change photo");cb.onclick=()=>$("picFile").click();
     const eb=el("button","btn","Edit bio");eb.onclick=async()=>{const v=await askText("Edit bio",pf.bio||"",150);if(v!==null)updateDoc(doc(db,"profiles",me.uid),{bio:v})};
@@ -1105,26 +1137,10 @@ function drawProfile(){
     row.append(cb,eb,pb);
   }
   info.append(row);top.append(avatar(pf),info);box.append(top);
-
   const hlBar=$("profHighlights");hlBar.replaceChildren();
-  if(own||allowed){
-    const list=own?highlights():[];
-    list.forEach(h=>{
-      const b=el("button","story"),r=el("div","ring"),im=el("img","av");im.src=h.image;r.append(im);
-      b.append(r,el("span",null,h.title));b.onclick=()=>openPhoto(h.image);
-      hlBar.append(b);
-    });
-  }
-
+  if(own||allowed)highlights().forEach(h=>{const b=el("button","story"),r=el("div","ring"),im=el("img","av");im.src=h.image;r.append(im);b.append(r,el("span",null,h.title));b.onclick=()=>openPhoto(h.image);hlBar.append(b)});
   const postsArea=$("profPosts");postsArea.replaceChildren();
-  if(!allowed){
-    postsArea.className="";
-    const lb=el("div","glass lockbox");
-    lb.append(el("b",null,"This account is private"),document.createTextNode("Follow this account to see their photos and send messages."));
-    postsArea.append(lb);
-    return;
-  }
-
+  if(!allowed){postsArea.className="";postsArea.append(el("div","glass lockbox","This account is private."));return}
   if(own){
     const sg=el("div","seg"),a=el("button",null,"Posts"),b=el("button",null,"Saved");
     a.setAttribute("aria-selected",profTab==="posts");b.setAttribute("aria-selected",profTab==="saved");
@@ -1145,7 +1161,6 @@ function tile(p){
 }
 function refreshModal(){if(!$("postDlg").open||!modalId)return;const q=allPosts.find(x=>x.id===modalId);if(q)$("postBox").replaceChildren(card(q))}
 $("postClose").onclick=()=>$("postDlg").close();
-
 const tagsOf=t=>[...new Set((String(t).match(/#[\p{L}\d_]+/gu)||[]).map(x=>x.slice(1).toLowerCase()))].slice(0,10);
 function rich(t){
   const f=document.createDocumentFragment();
@@ -1163,65 +1178,33 @@ function openTag(tag){
   show("tag");
 }
 $("tagBack").onclick=()=>show(prevView||"feed");
-
 function askText(title,val,max){return new Promise(res=>{$("askT").textContent=title;const v=$("askV");v.value=val||"";v.maxLength=max;$("askDlg").showModal();$("askNo").onclick=()=>{$("askDlg").close();res(null)};$("askYes").onclick=()=>{$("askDlg").close();res(v.value.trim())}})}
 function notify(to,type,postId,text,id){if(!to||to===me.uid)return;const data={to,from:me.uid,fromName:me.displayName||"Student",type,postId:postId||"",text:String(text||"").slice(0,100),createdAt:serverTimestamp()};(id?setDoc(doc(db,"notifs",id),data):addDoc(collection(db,"notifs"),data)).catch(()=>{})}
 function toggleSave(p){const id=me.uid+"_"+p.id;(savedIds.has(p.id)?deleteDoc(doc(db,"saves",id)):setDoc(doc(db,"saves",id),{uid:me.uid,postId:p.id,createdAt:serverTimestamp()}))}
-async function loadSaved(){savedPosts=(await Promise.all([...savedIds].slice(0,30).map(id=>getDoc(doc(db,"posts",id)).then(d=>d.exists()?{id:d.id,...d.data()}:null)))).filter(Boolean);drawProfile()}
-
-function showPeople(title,ids){
-  $("listT").textContent=title;const box=$("listBox");box.replaceChildren();
-  if(!ids.length)box.append(el("div","when","Nobody yet."));
-  ids.forEach(id=>{const pf=person(id),r=el("div","prow"),d=el("div","pname");d.append(el("b",null,pf.name||"Student"));r.append(avatar(pf),d);r.onclick=()=>{$("listDlg").close();openProfile(id)};box.append(r)});
-  $("listDlg").showModal();
-}
+async function loadSaved(){savedPosts=(await Promise.all([...savedIds].slice(0,24).map(id=>getDoc(doc(db,"posts",id)).then(d=>d.exists()?{id:d.id,...d.data()}:null)))).filter(Boolean);drawProfile()}
+function showPeople(title,ids){$("listT").textContent=title;const box=$("listBox");box.replaceChildren();if(!ids.length)box.append(el("div","when","Nobody yet."));ids.forEach(id=>{const pf=person(id),r=el("div","prow"),d=el("div","pname");d.append(el("b",null,pf.name||"Student"));r.append(avatar(pf),d);r.onclick=()=>{$("listDlg").close();openProfile(id)};box.append(r)});$("listDlg").showModal()}
 $("listClose").onclick=()=>$("listDlg").close();
-function shareMenu(p){
-  const box=$("sendBox");box.replaceChildren();
-  people.filter(x=>x.id!==me.uid&&canMsgUser(x.id)).slice(0,30).forEach(x=>{
-    const r=el("div","prow"),d=el("div","pname"),b=el("button","btn main","Send");
-    d.append(el("b",null,x.name||"Student"));b.onclick=async()=>{await sendDM(x.id,"Shared a post by "+(p.name||"Student"),{});b.textContent="Sent";b.disabled=true};
-    r.append(avatar(x),d,b);box.append(r);
-  });
-  if(!box.children.length)box.append(el("div","when","No available batchmates to message."));
-  $("sendDlg").showModal();
-}
+function shareMenu(p){const box=$("sendBox");box.replaceChildren();people.filter(x=>x.id!==me.uid&&canMsgUser(x.id)).slice(0,30).forEach(x=>{const r=el("div","prow"),d=el("div","pname"),b=el("button","btn main","Send");d.append(el("b",null,x.name||"Student"));b.onclick=async()=>{await sendDM(x.id,"Shared a post by "+(p.name||"Student"),{});b.textContent="Sent";b.disabled=true};r.append(avatar(x),d,b);box.append(r)});$("sendDlg").showModal()}
 $("sendClose").onclick=()=>$("sendDlg").close();
-
-/* ---------- Follow Requests, Notifications & Admin ---------- */
 function drawRequests(){
   const box=$("reqBox");if(!box||!me)return;box.replaceChildren();
   if(!incomingReqs.length){box.append(el("div","glass empty","No pending follow requests."));return}
   incomingReqs.forEach(req=>{
     const pf=person(req.from),r=el("div","glass prow"),d=el("div","pname");
     d.append(el("b",null,pf.name||req.fromName||"Student"),el("small",null,"wants to follow you"));
-    const acc=el("button","btn main","Accept");
-    acc.onclick=async()=>{
-      await setDoc(doc(db,"follows",req.from+"_"+me.uid),{from:req.from,to:me.uid});
-      await deleteDoc(doc(db,"followRequests",req.id));
-      notify(req.from,"follow_accept","","","facc_"+req.from+"_"+me.uid);
-      toast("Follow request accepted");
-    };
-    const dec=el("button","btn","Decline");
-    dec.onclick=async()=>{
-      await deleteDoc(doc(db,"followRequests",req.id));
-      toast("Request declined");
-    };
+    const acc=el("button","btn main","Accept");acc.onclick=async()=>{await setDoc(doc(db,"follows",req.from+"_"+me.uid),{from:req.from,to:me.uid});await deleteDoc(doc(db,"followRequests",req.id));notify(req.from,"follow_accept","","","facc_"+req.from+"_"+me.uid);toast("Accepted")};
+    const dec=el("button","btn","Decline");dec.onclick=async()=>{await deleteDoc(doc(db,"followRequests",req.id));toast("Declined")};
     r.append(avatar(pf),d,acc,dec);box.append(r);
   });
 }
-
 $("segAll").onclick=()=>{feedMode="all";$("segAll").setAttribute("aria-selected",true);$("segFol").setAttribute("aria-selected",false);render()};
 $("segFol").onclick=()=>{feedMode="following";$("segAll").setAttribute("aria-selected",false);$("segFol").setAttribute("aria-selected",true);render()};
 $("bellBtn").onclick=()=>show("notifs");
-$("themeBtn").onclick=()=>{document.body.classList.toggle("theme-light");drawBg()};
+$("themeBtn").onclick=()=>{document.body.classList.toggle("theme-light");drawTrackScene();drawRibbonWallpaper()};
 $("cfBtn").onclick=()=>showPeople("Close Friends",[...closeFriends()]);
 $("menuBtn").onclick=()=>$("menu").classList.toggle("hidden");
 $("menu").onclick=()=>$("menu").classList.add("hidden");
-function updBell(){
-  const hasUnseenN=!!(me&&notifs.some(n=>(n.createdAt?.seconds||0)>lsGet("scmch_nseen","0")));
-  $("bellDot").classList.toggle("hidden",!(hasUnseenN||incomingReqs.length>0));
-}
+function updBell(){const hasUnseenN=!!(me&&notifs.some(n=>(n.createdAt?.seconds||0)>lsGet("scmch_nseen","0")));$("bellDot").classList.toggle("hidden",!(hasUnseenN||incomingReqs.length>0))}
 function seenN(){lsSet("scmch_nseen",Math.max(0,...notifs.map(n=>n.createdAt?.seconds||0)));updBell()}
 function updDot(){$("msgDot").classList.toggle("hidden",!(me&&convs.some(c=>c.lastFrom!==me.uid)))}
 function drawNotifs(){
@@ -1234,7 +1217,6 @@ function drawNotifs(){
     r.append(avatar(pf),d);r.onclick=()=>openProfile(n.from);box.append(r);
   });
 }
-
 $("admBtn").onclick=()=>{
   $("panel").showModal();$("postsOpen").checked=!cfg.postsOff;$("joinOpen").checked=!cfg.joinOff;$("nt").value=(cfg.notice&&cfg.notice.text)||"";
   onSnapshot(collection(db,"members"),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));drawMembers()});
@@ -1248,19 +1230,9 @@ $("postsOpen").onchange=e=>saveCfg({postsOff:!e.target.checked});
 $("joinOpen").onchange=e=>saveCfg({joinOff:!e.target.checked});
 $("savePc").onclick=async()=>{const v=$("pc").value.trim();if(v.length>=4){await setDoc(doc(db,"settings","access"),{passcode:v});$("pc").value="";$("pmsg").textContent="Passcode updated."}};
 $("mq").oninput=drawMembers;
-function drawReports(){
-  const box=$("reports");box.replaceChildren();
-  if(!reports.length){box.append(el("div","when","No active reports."));return}
-  reports.forEach(r=>{
-    const row=el("div","mem"),d=el("button","btn","Delete Post");
-    row.append(el("span",null,"By "+(r.byName||"Student")+": "+(r.caption||"")),d);
-    d.onclick=()=>deleteDoc(doc(db,"posts",r.postId)).then(()=>deleteDoc(doc(db,"reports",r.id)));
-    box.append(row);
-  });
-}
+function drawReports(){const box=$("reports");box.replaceChildren();if(!reports.length){box.append(el("div","when","No active reports."));return}reports.forEach(r=>{const row=el("div","mem"),d=el("button","btn","Delete Post");row.append(el("span",null,"By "+(r.byName||"Student")+": "+(r.caption||"")),d);d.onclick=()=>deleteDoc(doc(db,"posts",r.postId)).then(()=>deleteDoc(doc(db,"reports",r.id)));box.append(row)})}
 function drawMembers(){
-  drawReports();const box=$("members");box.replaceChildren();
-  const sBox=$("stats");sBox.replaceChildren();
+  drawReports();const box=$("members");box.replaceChildren();const sBox=$("stats");sBox.replaceChildren();
   [[members.length,"members"],[bans.size,"banned"],[allPosts.length,"posts"]].forEach(([n,l])=>{const d=el("div",null,l);d.prepend(el("b",null,String(n)));sBox.append(d)});
   members.filter(m=>((m.name||"")+(m.email||"")).toLowerCase().includes($("mq").value.trim().toLowerCase())).forEach(m=>{
     const r=el("div","mem"),b=bans.has(m.id),bt=el("button","btn",b?"Unban":"Ban");
